@@ -1,8 +1,13 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gestão Financeira Local — REV143</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14243a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
+<title>Gestão Financeira Local — REV145</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -628,7 +633,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="actions"><button onclick="driveConnect()">Conectar Google Drive</button><button class="secondary" onclick="driveSyncNow()">Sincronizar agora</button><button class="secondary" onclick="driveDisconnect()">Desconectar</button></div>
 <p class="small" id="driveStatus">Google Drive não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV143, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV145, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -1470,7 +1475,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV143'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV145'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1488,7 +1493,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV143_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV145_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -1912,6 +1917,122 @@ window.addEventListener('load',()=>{
  if(cfg.clientId)setTimeout(()=>driveConnect(true),800);
 });
 </script>
+
+
+<style id="rev144-mobile-app">
+/* REV144 — no celular vira app: topo compacto fixo, menu inferior, cartões e botões grandes.
+   No PC (acima de 760px) nada muda. */
+@media(max-width:760px){
+ html{-webkit-text-size-adjust:100%}
+ body{font-size:15px;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ header{position:sticky;top:0;z-index:50;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;box-shadow:0 4px 18px #101b2b33}
+ .brand{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .sub,#brandMode{display:none!important}
+ .header-right{gap:8px}
+ .wrap{display:block;min-height:0}
+ main{padding:16px 12px 24px;max-width:none}
+ h1{font-size:21px}h2{font-size:16px}
+ .pagehead{margin-bottom:14px;gap:10px}
+ .pagehead .muted{font-size:13px}
+ .dash-live-clock{display:none!important}
+ .actions{width:100%}
+ .actions>button,.actions>.btn,.actions>label.btn{flex:1 1 100%;min-height:50px;justify-content:center;text-align:center;font-size:15px;border-radius:14px}
+ button,.btn{min-height:46px;border-radius:12px}
+ input,select,textarea{font-size:16px!important;min-height:50px;border-radius:12px;padding:12px}
+ .card,.panel{border-radius:18px;padding:15px}
+ .cards,#dashboard>.cards:first-of-type,#dashboard .dashboard-kpi-row>.cards.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%!important}
+ .dashboard-kpis>.card{min-height:92px!important;padding:12px!important}
+ .klabel{font-size:11px}.kvalue{font-size:20px}
+ .grid2,.dashboard-top,.dashboard-charts,.formgrid,.client-kpis{grid-template-columns:1fr!important;gap:12px}
+ .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+ table{font-size:13px}
+ th,td{padding:9px 7px}
+ dialog{width:100%;max-width:100%;margin:auto auto 0;border-radius:22px 22px 0 0;max-height:94dvh}
+ dialog.history-wide{width:100vw;max-width:100vw;max-height:96dvh}
+ .modalbody{max-height:72dvh;overflow:auto}
+ .modalfoot{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+ .modalfoot button{flex:1;min-height:52px;font-size:15px}
+ /* menu inferior estilo app */
+ #nav{position:fixed;left:0;right:0;bottom:0;z-index:60;width:auto;display:flex;flex-direction:row;gap:2px;overflow-x:auto;overflow-y:hidden;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);box-shadow:0 -6px 24px #101b2b26;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ #nav::-webkit-scrollbar{display:none}
+ #nav .nav-heading{display:none!important}
+ #nav button{flex:0 0 auto;width:auto;min-width:70px;min-height:58px;margin:0;padding:7px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;font-size:10px;font-weight:700;text-align:center}
+ #nav button span{white-space:nowrap;line-height:1.1}
+ #nav .nav-icon{width:23px;height:23px;flex:0 0 23px}
+ #nav button.active{background:#eaf1fa}
+ html.theme-dark #nav{border-top-color:#40365e}
+ .backup-reminder{flex-direction:column;align-items:stretch;border-radius:16px}
+ .backup-reminder button{min-height:48px}
+ .collection-groups{grid-template-columns:1fr!important}
+}
+@media(max-width:380px){
+ .cards,#dashboard>.cards:first-of-type,#dashboard .dashboard-kpi-row>.cards.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .kvalue{font-size:18px}
+ #nav button{min-width:64px}
+}
+</style>
+
+<script>
+/* REV144: no menu inferior do celular, mantém o item ativo visível. */
+(function(){
+ const nav=document.getElementById('nav');if(!nav)return;
+ function centerActive(){const a=nav.querySelector('button.active');if(a&&window.innerWidth<=760)a.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
+ nav.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(centerActive,60)});
+ window.addEventListener('load',()=>setTimeout(centerActive,300));
+})();
+</script>
+
+
+<style id="rev145-mobile-compact">
+/* REV145 — páginas do celular mais compactas, cara de app. PC intacto. */
+@media(max-width:760px){
+ body{font-size:14px;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+ header{padding:calc(7px + env(safe-area-inset-top)) 14px 7px}
+ .brand{font-size:15px}
+ main{padding:10px 10px 18px}
+ h1{font-size:18px;margin:0}h2{font-size:15px;margin:0 0 9px}
+ .pagehead{margin-bottom:10px;gap:8px;align-items:center}
+ .pagehead .muted{font-size:12px}
+ /* ações viram botões lado a lado, não blocos gigantes */
+ .pagehead .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+ .pagehead .actions>button,.pagehead .actions>.btn,.pagehead .actions>label.btn{flex:none;min-height:42px;padding:7px 6px;font-size:12px;line-height:1.2;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center}
+ .actions{gap:7px}
+ .actions>button,.actions>.btn,.actions>label.btn{min-height:44px;font-size:13px;border-radius:12px}
+ button,.btn{min-height:42px;padding:8px 11px;font-size:13px}
+ input,select,textarea{min-height:46px;padding:10px 11px}
+ .field{margin-bottom:10px}.field label{font-size:12px;margin-bottom:4px}
+ /* cartões e painéis enxutos */
+ .card,.panel{border-radius:15px;padding:11px 12px;box-shadow:0 1px 5px #1b2c4212}
+ .panel{margin-bottom:10px}
+ .cards{gap:8px!important;margin:10px 0}
+ .dashboard-kpis>.card{min-height:76px!important;padding:10px!important}
+ .klabel{font-size:10px;line-height:1.25}.kvalue{font-size:18px;margin-top:5px}
+ .grid2,.dashboard-top,.dashboard-charts,.formgrid{gap:10px}
+ .chart-bars{min-height:130px;gap:6px;padding:8px 2px 0}
+ .barlist{gap:9px!important}
+ .collection-item{padding:7px 0;font-size:12px}
+ .backup-reminder{padding:10px 12px;font-size:12px;margin-bottom:10px}
+ .backup-reminder button{min-height:42px}
+ /* tabelas compactas */
+ table{font-size:12px}
+ th{font-size:10px;padding:7px 6px}
+ td{padding:7px 6px}
+ td button,th button{min-height:36px;padding:6px 8px;font-size:12px;border-radius:9px}
+ .notes-table td{height:34px;padding:5px 7px;font-size:12px}
+ .quick-table input,.quick-table select{min-height:40px;padding:7px 8px}
+ .calendar{gap:4px!important}
+ .calday,.calendar>*{min-height:0}
+ .calendar-head{gap:8px;margin-bottom:8px}
+ .calendar-nav button{min-height:38px;min-width:42px}
+ /* menu inferior um pouco menor */
+ #nav{padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ #nav button{min-width:66px;min-height:52px;padding:5px 6px;border-radius:14px}
+ #nav .nav-icon{width:21px;height:21px;flex-basis:21px}
+ .modalfoot button{min-height:48px}
+ .small{font-size:11px}
+ hr{margin:12px 0!important}
+}
+</style>
 
 </body></html>
 <style>
