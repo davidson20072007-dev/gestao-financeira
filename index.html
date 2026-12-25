@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV148</title>
+<title>Gestão Financeira Local — REV149</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -633,7 +633,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="actions"><button onclick="driveConnect()">Conectar Google Drive</button><button class="secondary" onclick="driveSyncNow()">Sincronizar agora</button><button class="secondary" onclick="driveDisconnect()">Desconectar</button></div>
 <p class="small" id="driveStatus">Google Drive não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV148, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV149, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -1475,7 +1475,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV148'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV149'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1493,7 +1493,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV148_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV149_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -2111,7 +2111,7 @@ window.addEventListener('load',()=>{
 <nav id="appNav">
  <button data-app="inicio" class="active"><span>⌂</span>Início</button>
  <button data-app="receber"><span>⬇</span>Receber</button>
- <button data-app="lancar"><span>＋</span>Lançar</button>
+ <button data-app="agenda"><span>📅</span>Agenda</button>
  <button data-app="clientes"><span>👥</span>Clientes</button>
  <button data-app="mais"><span>☰</span>Mais</button>
 </nav>
@@ -2131,12 +2131,66 @@ function appRender(){
  const juros=loans.reduce((s,x)=>s+Number(x.l.interest),0);
  const hoje=loans.filter(x=>x.d.diff===0),atraso=loans.filter(x=>x.d.diff<0),prox=loans.filter(x=>x.d.diff>0&&x.d.diff<=7);
  if(appTab==='inicio'){
+  const principal=loans.reduce((s,x)=>s+Number(x.l.principal),0);
+  const caixa=cashAvailable();
+  const atrasadoP=atraso.reduce((s,x)=>s+Number(x.l.principal),0);
+  const saude=principal>0?Math.round((1-atrasadoP/principal)*100):100;
+  const circ=2*Math.PI*44,off=circ*(1-saude/100);
+  const ym=d=>d.slice(0,7),nowYm=dateISO().slice(0,7);
+  const jurosMes=db.payments.filter(p=>ym(p.date||'')===nowYm).reduce((s,p)=>s+Number(p.interestPaid||0),0);
+  const princMes=db.payments.filter(p=>ym(p.date||'')===nowYm).reduce((s,p)=>s+Number(p.principalPaid||0),0);
+  const emprMes=db.loans.filter(l=>ym(l.date||'')===nowYm).reduce((s,l)=>s+Number(l.initial||0),0);
+  const fimMes=new Date(new Date().getFullYear(),new Date().getMonth()+1,0);
+  const fimMesISO=fimMes.getFullYear()+'-'+String(fimMes.getMonth()+1).padStart(2,'0')+'-'+String(fimMes.getDate()).padStart(2,'0');
+  const jurosFimMes=loans.filter(x=>x.d.next<=fimMesISO).reduce((s,x)=>s+Number(x.l.interest),0);
+  const qtdFimMes=loans.filter(x=>x.d.next<=fimMesISO).length;
+  const months=[];const baseD=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(baseD.getFullYear(),baseD.getMonth()-i,1);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+   months.push({label:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),
+    juros:db.payments.filter(p=>ym(p.date||'')===key).reduce((s,p)=>s+Number(p.interestPaid||0),0),
+    empr:db.loans.filter(l=>ym(l.date||'')===key).reduce((s,l)=>s+Number(l.initial||0),0)});}
+  const maxM=Math.max(1,...months.flatMap(m=>[m.juros,m.empr]));
+  const byClient={};loans.forEach(x=>{byClient[x.l.clientId]=(byClient[x.l.clientId]||0)+Number(x.l.principal)+Number(x.l.interest)});
+  const top=Object.entries(byClient).sort((a,b)=>b[1]-a[1]).slice(0,5);const maxT=Math.max(1,...top.map(t=>t[1]));
+  const bar=(label,val,max,color)=>`<div class="app-bar"><div class="lab"><span>${label}</span><b>${money(val)}</b></div><div class="app-track"><div class="app-fill" style="width:${Math.max(2,val/max*100)}%;background:${color}"></div></div></div>`;
+  const maxC=Math.max(1,principal,juros,caixa);
   el.innerHTML=`<div class="app-hello">Gestão Financeira</div><div class="app-title">Início</div>
-  <div class="app-hero"><small>Total a receber</small><b>${money(total)}</b><small>${loans.length} operação(ões) ativa(s)</small></div>
-  <div class="app-grid"><div class="app-stat"><small>Juros pendentes</small><b>${money(juros)}</b></div><div class="app-stat"><small>Caixa disponível</small><b>${money(cashAvailable())}</b></div>
-  <div class="app-stat"><small>Vence hoje</small><b>${hoje.length}</b></div><div class="app-stat"><small>Em atraso</small><b>${atraso.length}</b></div></div>
+  <div class="app-hero"><small>Total a receber</small><b>${money(total)}</b><small>${loans.length} operação(ões) ativa(s) • juros pendentes ${money(juros)}</small></div>
+  <div class="app-card app-ring">
+   <svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="#232847" stroke-width="11"/><circle cx="52" cy="52" r="44" fill="none" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 52 52)"/><text x="52" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${saude}%</text><text x="52" y="68" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">em dia</text></svg>
+   <div class="app-legend"><b>Saúde da carteira</b><br>🟢 Em dia: ${money(principal-atrasadoP)}<br>🔴 Atrasado: ${money(atrasadoP)}<br>📅 Vence hoje: ${hoje.length} • Atraso: ${atraso.length}</div>
+  </div>
+  <div class="app-card" style="border-color:#155e63;background:linear-gradient(135deg,#0d2f3a,#171a2e)"><small style="font-size:13px;opacity:.85">⏳ Juros a receber até o fim do mês</small><div style="font-size:32px;font-weight:800;margin:4px 0">${money(jurosFimMes)}</div><small style="opacity:.8">${qtdFimMes} vencimento(s) até ${fmtDate(fimMesISO)}, incluindo atrasados</small></div>
+  <div class="app-sec">Resumo do mês</div>
+  <div class="app-grid"><div class="app-stat"><small>💸 Juros recebidos</small><b>${money(jurosMes)}</b></div><div class="app-stat"><small>↙ Principal recebido</small><b>${money(princMes)}</b></div>
+  <div class="app-stat"><small>↗ Emprestado no mês</small><b>${money(emprMes)}</b></div><div class="app-stat"><small>💰 Caixa disponível</small><b>${money(caixa)}</b></div></div>
+  <div class="app-sec">Composição da carteira</div><div class="app-card">
+   ${bar('Principal em aberto',principal,maxC,'#38bdf8')}${bar('Juros pendentes',juros,maxC,'#a78bfa')}${bar('Caixa disponível',caixa,maxC,'#34d399')}
+  </div>
+  <div class="app-sec">Últimos 6 meses</div><div class="app-card">
+   <div class="app-months">${months.map(m=>`<div class="app-month"><div class="app-cols"><div class="app-col" title="Juros ${money(m.juros)}" style="height:${Math.max(3,m.juros/maxM*92)}px;background:#34d399"></div><div class="app-col" title="Emprestado ${money(m.empr)}" style="height:${Math.max(3,m.empr/maxM*92)}px;background:#38bdf8"></div></div><small>${m.label}</small></div>`).join('')}</div>
+   <div class="sub" style="margin-top:8px">🟢 Juros recebidos &nbsp; 🔵 Emprestado</div>
+  </div>
+  <div class="app-sec">Top devedores</div><div class="app-card">
+   ${top.map(([cid,v],i)=>`<div class="app-rank"><div class="pos">${i+1}</div><div class="info"><div class="nm">${esc(clientName(cid))}</div><div class="app-track"><div class="app-fill" style="width:${v/maxT*100}%;background:#fbbf24"></div></div></div><b>${money(v)}</b></div>`).join('')||'<div class="app-empty">Sem operações ativas.</div>'}
+  </div>
   <div class="app-sec">Pra receber agora</div>${[...atraso,...hoje].map(x=>appLoanCard(x.l)).join('')||'<div class="app-empty">Nada vencido nem vencendo hoje. 🎉</div>'}
   ${prox.length?`<div class="app-sec">Próximos 7 dias</div>${prox.map(x=>appLoanCard(x.l)).join('')}`:''}`;
+ }else if(appTab==='agenda'){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth();
+  const first=new Date(y,m,1),daysIn=new Date(y,m+1,0).getDate(),startDow=first.getDay();
+  const dueByDay={};loans.forEach(x=>{const d=parseDate(x.d.next);if(d.getFullYear()===y&&d.getMonth()===m){(dueByDay[d.getDate()]=dueByDay[d.getDate()]||[]).push(x)}});
+  const sel=window._appSelDay||now.getDate();
+  let cells=['D','S','T','Q','Q','S','S'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<startDow;i++)cells+='<div></div>';
+  for(let d=1;d<=daysIn;d++){const items=dueByDay[d]||[];const late=items.some(x=>x.d.diff<0);
+   cells+=`<button class="app-day ${d===now.getDate()?'today':''} ${d===sel?'sel':''}" onclick="window._appSelDay=${d};appRender()">${d}${items.length?`<span class="dot ${late?'late':''}"></span>`:''}</button>`;}
+  const selItems=dueByDay[sel]||[];
+  el.innerHTML=`<div class="app-title">Agenda</div>
+  <div class="app-sec" style="text-transform:capitalize">${now.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</div>
+  <div class="app-card"><div class="app-cal">${cells}</div><div class="sub" style="margin-top:10px">🟡 Vencimento &nbsp; 🔴 Atrasado</div></div>
+  <div class="app-sec">Dia ${sel}</div>${selItems.map(x=>appLoanCard(x.l)).join('')||'<div class="app-empty">Nenhum vencimento neste dia.</div>'}
+  <div class="app-sec">Próximos vencimentos</div>${loans.filter(x=>x.d.diff>=0).slice(0,10).map(x=>appLoanCard(x.l)).join('')||'<div class="app-empty">Nada por vir.</div>'}`;
  }else if(appTab==='receber'){
   el.innerHTML=`<div class="app-title">Receber</div>${loans.map(x=>appLoanCard(x.l)).join('')||'<div class="app-empty">Nenhuma operação ativa.</div>'}`;
  }else if(appTab==='clientes'){
@@ -2148,7 +2202,7 @@ function appRender(){
    ${ls.length?`<div class="app-actions"><button onclick="appReceive('${ls[0].id}')">Receber</button><button class="secondary" onclick="appWhats('${ls[0].id}')">Cobrar no WhatsApp</button></div>`:''}</div>`}).join('')||'<div class="app-empty">Nenhum cliente encontrado.</div>'}`;
  }else if(appTab==='mais'){
   el.innerHTML=`<div class="app-title">Mais</div><div class="app-menu">
-  ${[['dashboard','📊 Dashboard completo'],['cartoes','💳 Cartões e Aportes'],['emprestados','↗ Emprestados do mês'],['recebidos','↙ Recebidos do mês'],['anotacoes','📝 Anotações'],['caixa','💰 Caixa'],['config','⚙ Configurações e Drive']].map(([p,t])=>`<button class="secondary" onclick="appOpenPage('${p}')">${t}</button>`).join('')}
+  ${[['dashboard','📊 Dashboard completo'],['rapido','⚡ Lançamentos'],['cartoes','💳 Cartões e Aportes'],['emprestados','↗ Emprestados do mês'],['recebidos','↙ Recebidos do mês'],['anotacoes','📝 Anotações'],['caixa','💰 Caixa'],['config','⚙ Configurações e Drive']].map(([p,t])=>`<button class="secondary" onclick="appOpenPage('${p}')">${t}</button>`).join('')}
   </div>`;
  }
 }
@@ -2156,7 +2210,7 @@ function appOpenPage(page){document.body.classList.remove('apppage');go(page);wi
 function appGo(tab){
  appTab=tab;
  document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('active',b.dataset.app===tab));
- if(tab==='lancar'){appOpenPage('rapido');return}
+ 
  document.body.classList.add('apppage');appRender();window.scrollTo(0,0);
 }
 document.querySelectorAll('#appNav button').forEach(b=>b.addEventListener('click',()=>appGo(b.dataset.app)));
@@ -2168,6 +2222,32 @@ window.addEventListener('resize',appInit);
 window.addEventListener('load',()=>setTimeout(appInit,300));
 setInterval(()=>{if(document.body.classList.contains('apppage')&&appTab!=='clientes')appRender()},8000);
 </script>
+
+
+<style id="rev149-visual">
+@media(max-width:760px){
+ .app-ring{display:flex;align-items:center;gap:16px}
+ .app-ring svg{flex:0 0 104px}
+ .app-legend{font-size:13px;line-height:1.9}
+ .app-bar{margin:10px 0}.app-bar .lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+ .app-track{height:12px;border-radius:99px;background:#232847;overflow:hidden}
+ .app-fill{height:100%;border-radius:99px}
+ .app-months{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:132px;padding-top:8px}
+ .app-month{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+ .app-cols{display:flex;align-items:flex-end;gap:3px;height:92px}
+ .app-col{width:13px;border-radius:5px 5px 2px 2px;min-height:3px}
+ .app-month small{font-size:11px;opacity:.75;text-transform:capitalize}
+ .app-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+ .app-cal .dow{text-align:center;font-size:11px;opacity:.65;font-weight:700}
+ .app-day{aspect-ratio:1;border-radius:12px;border:1px solid #2a2f4a;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:#171a2e;color:inherit}
+ .app-day.today{outline:2px solid #2dd4bf}.app-day.sel{background:#1d2b52}
+ .app-day .dot{width:7px;height:7px;border-radius:99px;background:#fbbf24;margin-top:3px}
+ .app-day .dot.late{background:#fb7185}
+ .app-rank{display:flex;align-items:center;gap:10px;margin:11px 0}
+ .app-rank .pos{flex:0 0 26px;height:26px;border-radius:99px;background:#1d2b52;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+ .app-rank .info{flex:1;min-width:0}.app-rank .nm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+</style>
 
 </body></html>
 <style>
