@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV147</title>
+<title>Gestão Financeira Local — REV148</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -633,7 +633,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="actions"><button onclick="driveConnect()">Conectar Google Drive</button><button class="secondary" onclick="driveSyncNow()">Sincronizar agora</button><button class="secondary" onclick="driveDisconnect()">Desconectar</button></div>
 <p class="small" id="driveStatus">Google Drive não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV147, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV148, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -1475,7 +1475,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV147'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV148'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1493,7 +1493,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV147_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV148_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -2075,6 +2075,100 @@ window.addEventListener('load',()=>{
 </style>
 
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+
+<style id="rev148-mobile-app">
+#mobileApp,#appNav{display:none}
+@media(max-width:760px){
+ body.appmode{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ body.appmode header,body.appmode #nav{display:none!important}
+ body.appmode.apppage main{display:none}
+ #mobileApp{display:block;padding:14px 14px 20px;max-width:640px;margin:0 auto}
+ body:not(.apppage) #mobileApp{display:none}
+ .app-hello{font-size:13px;opacity:.75}.app-title{font-size:24px;font-weight:800;margin:2px 0 14px}
+ .app-hero{border-radius:22px;padding:18px;background:linear-gradient(135deg,#123a5f,#0e2a4a);color:#fff;margin-bottom:12px}
+ .app-hero small{opacity:.8;font-size:13px}.app-hero b{display:block;font-size:34px;margin:4px 0}
+ .app-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+ .app-stat{border:1px solid var(--border,#2a2f4a);border-radius:18px;padding:14px;background:var(--panel,#171a2e)}
+ .app-stat small{font-size:12px;opacity:.75;display:block}.app-stat b{font-size:21px}
+ .app-sec{font-size:17px;font-weight:800;margin:18px 0 10px}
+ .app-card{border:1px solid var(--border,#2a2f4a);border-radius:18px;padding:14px;margin-bottom:10px;background:var(--panel,#171a2e)}
+ .app-card .nm{font-size:17px;font-weight:700}.app-card .sub{font-size:13px;opacity:.75;margin:3px 0 10px}
+ .app-card .amt{font-size:22px;font-weight:800}
+ .app-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+ .app-actions button{min-height:52px;font-size:15px;font-weight:700;border-radius:14px}
+ .app-badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#3a2b12;color:#fbbf24}
+ .app-badge.late{background:#3f1d2b;color:#fb7185}.app-badge.today{background:#12352c;color:#34d399}
+ .app-search{width:100%;min-height:54px;font-size:16px;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+ .app-menu button{width:100%;min-height:60px;font-size:16px;font-weight:700;text-align:left;border-radius:16px;margin-bottom:9px;padding:14px 16px}
+ #appNav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(13,16,32,.97);border-top:1px solid #2a2f4a;padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+ #appNav button{background:none;border:0;color:#9aa3c7;font-size:11px;font-weight:700;min-height:54px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+ #appNav button span{font-size:21px;line-height:1}
+ #appNav button.active{background:#1d2b52;color:#fff}
+ .app-empty{text-align:center;opacity:.7;padding:26px 10px;font-size:15px}
+}
+</style>
+<div id="mobileApp"></div>
+<nav id="appNav">
+ <button data-app="inicio" class="active"><span>⌂</span>Início</button>
+ <button data-app="receber"><span>⬇</span>Receber</button>
+ <button data-app="lancar"><span>＋</span>Lançar</button>
+ <button data-app="clientes"><span>👥</span>Clientes</button>
+ <button data-app="mais"><span>☰</span>Mais</button>
+</nav>
+<script>
+/* REV148 — modo app no celular. PC intacto. */
+let appTab='inicio',appSearch='';
+function appDue(l){const i=cycleInfo(l);const diff=Math.round((parseDate(i.next)-parseDate(dateISO()))/86400000);return{next:i.next,diff}}
+function appBadge(d){return d.diff<0?`<span class="app-badge late">${-d.diff} dia(s) atrasado</span>`:d.diff===0?'<span class="app-badge today">Vence hoje</span>':`<span class="app-badge">Vence em ${d.diff} dia(s)</span>`}
+function appPhone(c){return String(c?.phone||'').replace(/\D/g,'')}
+function appWhats(loanId){const l=db.loans.find(x=>x.id===loanId);if(!l)return;const c=db.clients.find(x=>x.id===l.clientId);const ph=appPhone(c);if(!ph){alert('Este cliente não tem telefone cadastrado.');return}const msg=encodeURIComponent(`Olá, ${clientName(l.clientId)}! Passando pra lembrar do vencimento: juros de ${money(l.interest)} com vencimento em ${fmtDate(appDue(l).next)}. Qualquer dúvida me chama.`);window.open('https://wa.me/55'+ph+'?text='+msg,'_blank')}
+function appReceive(loanId){const l=db.loans.find(x=>x.id===loanId);payLoan(loanId);setTimeout(()=>{const a=$('pAmount');if(a&&l){a.value=Number(l.interest)>0?l.interest:'';a.focus()}},60)}
+function appLoanCard(l){const d=appDue(l);return `<div class="app-card"><div class="nm">${esc(clientName(l.clientId))}</div><div class="sub">${appBadge(d)} &nbsp;${fmtDate(d.next)} • Principal ${money(l.principal)}</div><div class="amt">${money(l.interest)}</div><div class="sub">juros pendentes</div><div class="app-actions"><button onclick="appReceive('${l.id}')">Receber</button><button class="secondary" onclick="appWhats('${l.id}')">Cobrar no WhatsApp</button></div></div>`}
+function appRender(){
+ const el=$('mobileApp');if(!el)return;
+ const loans=activeLoans().map(l=>({l,d:appDue(l)})).sort((a,b)=>a.d.diff-b.d.diff);
+ const total=loans.reduce((s,x)=>s+Number(x.l.principal)+Number(x.l.interest),0);
+ const juros=loans.reduce((s,x)=>s+Number(x.l.interest),0);
+ const hoje=loans.filter(x=>x.d.diff===0),atraso=loans.filter(x=>x.d.diff<0),prox=loans.filter(x=>x.d.diff>0&&x.d.diff<=7);
+ if(appTab==='inicio'){
+  el.innerHTML=`<div class="app-hello">Gestão Financeira</div><div class="app-title">Início</div>
+  <div class="app-hero"><small>Total a receber</small><b>${money(total)}</b><small>${loans.length} operação(ões) ativa(s)</small></div>
+  <div class="app-grid"><div class="app-stat"><small>Juros pendentes</small><b>${money(juros)}</b></div><div class="app-stat"><small>Caixa disponível</small><b>${money(cashAvailable())}</b></div>
+  <div class="app-stat"><small>Vence hoje</small><b>${hoje.length}</b></div><div class="app-stat"><small>Em atraso</small><b>${atraso.length}</b></div></div>
+  <div class="app-sec">Pra receber agora</div>${[...atraso,...hoje].map(x=>appLoanCard(x.l)).join('')||'<div class="app-empty">Nada vencido nem vencendo hoje. 🎉</div>'}
+  ${prox.length?`<div class="app-sec">Próximos 7 dias</div>${prox.map(x=>appLoanCard(x.l)).join('')}`:''}`;
+ }else if(appTab==='receber'){
+  el.innerHTML=`<div class="app-title">Receber</div>${loans.map(x=>appLoanCard(x.l)).join('')||'<div class="app-empty">Nenhuma operação ativa.</div>'}`;
+ }else if(appTab==='clientes'){
+  const q=appSearch.toLowerCase();
+  const cs=orderedClients().filter(c=>!q||c.name.toLowerCase().includes(q));
+  el.innerHTML=`<div class="app-title">Clientes</div><input class="app-search" placeholder="Buscar cliente…" value="${esc(appSearch)}" oninput="appSearch=this.value;appRender();const i=document.querySelector('.app-search');i.focus();i.setSelectionRange(i.value.length,i.value.length)">
+  ${cs.map(c=>{const ls=activeLoans().filter(l=>l.clientId===c.id);const p=ls.reduce((s,l)=>s+Number(l.principal),0),j=ls.reduce((s,l)=>s+Number(l.interest),0);const next=ls.length?ls.map(l=>appDue(l)).sort((a,b)=>a.diff-b.diff)[0]:null;
+   return `<div class="app-card"><div class="nm">${esc(c.name)}</div><div class="sub">${ls.length?`${ls.length} operação(ões) • próximo vencimento ${fmtDate(next.next)}`:'Sem operação ativa'}</div><div class="amt">${money(p+j)}</div><div class="sub">principal ${money(p)} • juros ${money(j)}</div>
+   ${ls.length?`<div class="app-actions"><button onclick="appReceive('${ls[0].id}')">Receber</button><button class="secondary" onclick="appWhats('${ls[0].id}')">Cobrar no WhatsApp</button></div>`:''}</div>`}).join('')||'<div class="app-empty">Nenhum cliente encontrado.</div>'}`;
+ }else if(appTab==='mais'){
+  el.innerHTML=`<div class="app-title">Mais</div><div class="app-menu">
+  ${[['dashboard','📊 Dashboard completo'],['cartoes','💳 Cartões e Aportes'],['emprestados','↗ Emprestados do mês'],['recebidos','↙ Recebidos do mês'],['anotacoes','📝 Anotações'],['caixa','💰 Caixa'],['config','⚙ Configurações e Drive']].map(([p,t])=>`<button class="secondary" onclick="appOpenPage('${p}')">${t}</button>`).join('')}
+  </div>`;
+ }
+}
+function appOpenPage(page){document.body.classList.remove('apppage');go(page);window.scrollTo(0,0)}
+function appGo(tab){
+ appTab=tab;
+ document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('active',b.dataset.app===tab));
+ if(tab==='lancar'){appOpenPage('rapido');return}
+ document.body.classList.add('apppage');appRender();window.scrollTo(0,0);
+}
+document.querySelectorAll('#appNav button').forEach(b=>b.addEventListener('click',()=>appGo(b.dataset.app)));
+function appInit(){
+ if(window.innerWidth>760){document.body.classList.remove('appmode','apppage');return}
+ document.body.classList.add('appmode','apppage');appRender();
+}
+window.addEventListener('resize',appInit);
+window.addEventListener('load',()=>setTimeout(appInit,300));
+setInterval(()=>{if(document.body.classList.contains('apppage')&&appTab!=='clientes')appRender()},8000);
+</script>
+
 </body></html>
 <style>
 /* REV17: painéis de resumo no topo como no modelo visual escolhido */
