@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV146</title>
+<title>Gestão Financeira Local — REV147</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -633,7 +633,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="actions"><button onclick="driveConnect()">Conectar Google Drive</button><button class="secondary" onclick="driveSyncNow()">Sincronizar agora</button><button class="secondary" onclick="driveDisconnect()">Desconectar</button></div>
 <p class="small" id="driveStatus">Google Drive não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV146, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV147, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -1475,7 +1475,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV146'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV147'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1493,7 +1493,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV146_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV147_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -1762,7 +1762,8 @@ const DRIVE_FILE_NAME='dados-gestao-financeira.json';
 const DRIVE_FOLDER_NAME='Gestão Financeira';
 const DRIVE_CONFIG_KEY='gestao_financeira_drive_config_v1';
 let driveToken=null,driveFileId=null,driveKnownModified=null,driveLastHash=null,driveSuppress=false,driveUploadTimer=null,driveBusy=false,driveConnectedOnce=false,driveTokenExpiresAt=0,driveRefreshing=false;
-const DRIVE_STATE_KEY='gestao_financeira_drive_state_v1';
+const DRIVE_STATE_KEY='gestao_financeira_drive_state_v1';const DRIVE_HINT_KEY='gestao_financeira_drive_hint_v1';
+async function driveRememberAccount(){try{const r=await driveApi('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');const d=await r.json();if(d.user?.emailAddress)localStorage.setItem(DRIVE_HINT_KEY,d.user.emailAddress)}catch(e){}}
 function driveSaveState(){try{localStorage.setItem(DRIVE_STATE_KEY,JSON.stringify({fileId:driveFileId,knownModified:driveKnownModified,lastHash:driveLastHash}))}catch(e){}}
 function driveLoadState(){try{const st=JSON.parse(localStorage.getItem(DRIVE_STATE_KEY)||'{}');if(st.fileId)driveFileId=st.fileId;if(st.knownModified)driveKnownModified=st.knownModified;if(st.lastHash)driveLastHash=st.lastHash}catch(e){}}
 function driveConfig(){try{return JSON.parse(localStorage.getItem(DRIVE_CONFIG_KEY)||'{}')}catch(e){return{}}}
@@ -1862,6 +1863,18 @@ async function driveInitialSync(){
   return;
  }
  driveFileId=file.id;driveKnownModified=file.modifiedTime;
+ try{
+  const rr=await driveApi('https://www.googleapis.com/drive/v3/files/'+driveFileId+'?alt=media');const remote=await rr.json();
+  const rp={...remote};delete rp.backupGeneratedAt;const rt=JSON.stringify(rp);let rh=5381;for(let i=0;i<rt.length;i++)rh=((rh<<5)+rh+rt.charCodeAt(i))>>>0;
+  if((rh+'_'+rt.length)===driveHash()){driveLastHash=driveHash();driveSaveState();driveStatus('✅ Sincronizado com o Google Drive às '+new Date().toLocaleTimeString('pt-BR')+'.');return}
+  const remoteAt=Date.parse(remote.backupGeneratedAt||'')||0;
+  const localAt=Number(localStorage.getItem('gestao_financeira_last_backup_at')||0);
+  if(remoteAt&&localAt&&Math.abs(remoteAt-localAt)>5000){
+   if(remoteAt>localAt){await driveDownload();driveStatus('✅ Atualizado do Google Drive às '+new Date().toLocaleTimeString('pt-BR')+'.')}
+   else{await driveUpload(true);driveStatus('✅ Alterações deste aparelho enviadas ao Drive às '+new Date().toLocaleTimeString('pt-BR')+'.')}
+   return;
+  }
+ }catch(e){}
  const localEmpty=!db.clients.length&&!db.loans.length&&!db.cash.length;
  if(localEmpty){
   await driveDownload();
@@ -1881,11 +1894,12 @@ async function driveConnect(silent=false){
   const scope=driveMode()==='consulta'
    ?'https://www.googleapis.com/auth/drive.readonly'
    :'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/drive.readonly';
-  const client=google.accounts.oauth2.initTokenClient({client_id:cfg.clientId,scope,
+  const hint=localStorage.getItem(DRIVE_HINT_KEY)||'';
+  const client=google.accounts.oauth2.initTokenClient({client_id:cfg.clientId,scope,hint,
    callback:async(resp)=>{
     if(resp.error){driveStatus('⚠ Login do Google não concluído: '+resp.error);return}
     driveToken=resp.access_token;driveTokenExpiresAt=Date.now()+((Number(resp.expires_in)||3600)-120)*1000;driveRefreshing=false;
-    try{if(driveConnectedOnce){await driveAutoCheck(true)}else{driveConnectedOnce=true;await driveInitialSync()}}catch(e){driveStatus('⚠ Erro na sincronização: '+e.message)}
+    try{driveRememberAccount();if(driveConnectedOnce){await driveAutoCheck(true)}else{driveConnectedOnce=true;await driveInitialSync()}}catch(e){driveStatus('⚠ Erro na sincronização: '+e.message)}
    },
    error_callback:(e)=>{if(!silent)driveStatus('⚠ Login do Google cancelado ou bloqueado. Tente de novo.')}});
   client.requestAccessToken({prompt:silent?'':'consent'});
