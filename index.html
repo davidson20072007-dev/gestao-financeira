@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV149</title>
+<title>Gestão Financeira Local — REV150</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -633,7 +633,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="actions"><button onclick="driveConnect()">Conectar Google Drive</button><button class="secondary" onclick="driveSyncNow()">Sincronizar agora</button><button class="secondary" onclick="driveDisconnect()">Desconectar</button></div>
 <p class="small" id="driveStatus">Google Drive não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV149, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV150, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -1475,7 +1475,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV149'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV150'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1493,7 +1493,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV149_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV150_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -2134,6 +2134,8 @@ function appRender(){
   const principal=loans.reduce((s,x)=>s+Number(x.l.principal),0);
   const caixa=cashAvailable();
   const atrasadoP=atraso.reduce((s,x)=>s+Number(x.l.principal),0);
+  const atrasadoJ=atraso.reduce((s,x)=>s+Number(x.l.interest),0);
+  const atrasoComJuros=atraso.filter(x=>Number(x.l.interest)>0);
   const saude=principal>0?Math.round((1-atrasadoP/principal)*100):100;
   const circ=2*Math.PI*44,off=circ*(1-saude/100);
   const ym=d=>d.slice(0,7),nowYm=dateISO().slice(0,7);
@@ -2158,7 +2160,7 @@ function appRender(){
   <div class="app-hero"><small>Total a receber</small><b>${money(total)}</b><small>${loans.length} operação(ões) ativa(s) • juros pendentes ${money(juros)}</small></div>
   <div class="app-card app-ring">
    <svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="#232847" stroke-width="11"/><circle cx="52" cy="52" r="44" fill="none" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 52 52)"/><text x="52" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${saude}%</text><text x="52" y="68" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">em dia</text></svg>
-   <div class="app-legend"><b>Saúde da carteira</b><br>🟢 Em dia: ${money(principal-atrasadoP)}<br>🔴 Atrasado: ${money(atrasadoP)}<br>📅 Vence hoje: ${hoje.length} • Atraso: ${atraso.length}</div>
+   <div class="app-legend"><b>Saúde da carteira</b><br>🟢 Principal em dia: ${money(principal-atrasadoP)}<br>🔴 Juros atrasados: ${money(atrasadoJ)}<br>📅 Vence hoje: ${hoje.length} • Atrasados: ${atrasoComJuros.length}</div>
   </div>
   <div class="app-card" style="border-color:#155e63;background:linear-gradient(135deg,#0d2f3a,#171a2e)"><small style="font-size:13px;opacity:.85">⏳ Juros a receber até o fim do mês</small><div style="font-size:32px;font-weight:800;margin:4px 0">${money(jurosFimMes)}</div><small style="opacity:.8">${qtdFimMes} vencimento(s) até ${fmtDate(fimMesISO)}, incluindo atrasados</small></div>
   <div class="app-sec">Resumo do mês</div>
