@@ -484,7 +484,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 </head>
 <body>
 <script>try{if(localStorage.getItem('gestao_financeira_theme_v1')!=='light')document.documentElement.classList.add('theme-dark')}catch(e){}</script>
-<header><div><div class="brand" id="brandTitle">◈ GESTÃO FINANCEIRA</div><div class="sub" id="brandSubtitle">Controle local de clientes, colocações, recebimentos e caixa</div></div><div class="header-right"><button type="button" id="themeToggleHeader" class="theme-toggle" onclick="toggleTheme()" aria-label="Ativar modo escuro" title="Alternar modo claro/escuro">☾</button><div class="small" id="brandMode" style="color:#d6e1ee">MODO LOCAL • DADOS NESTE COMPUTADOR</div></div></header>
+<header><div><div class="brand" id="brandTitle">◈ GESTÃO FINANCEIRA</div><div class="sub" id="brandSubtitle">Controle local de clientes, colocações, recebimentos e caixa</div></div><div class="header-right"><button type="button" id="themeToggleHeader" class="theme-toggle" onclick="toggleTheme()" aria-label="Ativar modo escuro" title="Alternar modo claro/escuro">☾</button><span id="supaPill" style="display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 12px;font-size:12px;color:#d6e1ee;white-space:nowrap"><span id="supaDot" style="width:9px;height:9px;border-radius:50%;background:#f87171"></span><span id="supaPillText">Supabase não conectado</span></span><div class="small" id="brandMode" style="color:#d6e1ee">MODO LOCAL • DADOS NESTE COMPUTADOR</div></div></header>
 <div class="wrap">
 <nav id="nav">
 <div class="nav-heading">NAVEGAÇÃO</div>
@@ -2102,6 +2102,7 @@ window.addEventListener('online',()=>driveAutoCheck());
  <button data-app="inicio" class="active"><span>⌂</span>Início</button>
  <button data-app="agenda"><span>📅</span>Agenda</button>
  <button data-app="clientes"><span>👥</span>Clientes</button>
+ <button data-app="recebidos"><span>↙</span>Recebidos</button>
  <button data-app="mais"><span>☰</span>Mais</button>
 </nav>
 <script>
@@ -2147,7 +2148,7 @@ function appRender(){
   const top=Object.entries(byClient).sort((a,b)=>b[1]-a[1]).slice(0,5);const maxT=Math.max(1,...top.map(t=>t[1]));
   const bar=(label,val,max,color)=>`<div class="app-bar"><div class="lab"><span>${label}</span><b>${money(val)}</b></div><div class="app-track"><div class="app-fill" style="width:${Math.max(2,val/max*100)}%;background:${color}"></div></div></div>`;
   const maxC=Math.max(1,principal,juros,caixa);
-  el.innerHTML=`<div class="app-hello">Gestão Financeira</div>
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="app-hello">Gestão Financeira</div><span style="display:inline-flex;align-items:center;gap:7px;border:1px solid #2a2f52;border-radius:999px;padding:7px 12px;font-size:12px;white-space:nowrap"><span style="width:9px;height:9px;border-radius:50%;background:${(typeof supaConnected!=='undefined'&&supaConnected)?'#34d399':'#f87171'}"></span>${(typeof supaConnected!=='undefined'&&supaConnected)?'Supabase conectado':'Supabase não conectado'}</span></div>
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
    <div class="app-title">Início</div>
    <div style="display:flex;align-items:center;gap:6px">
@@ -2209,6 +2210,18 @@ function appRender(){
   ${cs.map(c=>{const ls=activeLoans().filter(l=>l.clientId===c.id);const p=ls.reduce((s,l)=>s+Number(l.principal),0),j=ls.reduce((s,l)=>s+Number(l.interest),0);const next=ls.length?ls.map(l=>appDue(l)).sort((a,b)=>a.diff-b.diff)[0]:null;
    return `<div class="app-card"><div class="nm">${esc(c.name)}</div><div class="sub">${ls.length?`${ls.length} operação(ões) • próximo vencimento ${fmtDate(next.next)}`:'Sem operação ativa'}</div><div class="amt">${money(p+j)}</div><div class="sub">principal ${money(p)} • juros ${money(j)}</div>
    ${ls.length&&!appConsulta()?`<div class="app-actions"><button onclick="appReceive('${ls[0].id}')">Receber</button><button class="secondary" onclick="appWhats('${ls[0].id}')">Cobrar no WhatsApp</button></div>`:''}</div>`}).join('')||'<div class="app-empty">Nenhum cliente encontrado.</div>'}`;
+ }else if(appTab==='recebidos'){
+  const nowYm=appMonth||dateISO().slice(0,7);
+  const pays=db.payments.filter(p=>String(p.date||'').slice(0,7)===nowYm).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const totJ=pays.reduce((s,p)=>s+Number(p.interestPaid||0),0),totP=pays.reduce((s,p)=>s+Number(p.principalPaid||0),0);
+  el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="app-title">Recebidos</div>
+   <div style="display:flex;align-items:center;gap:6px"><button onclick="appShiftMonth(-1)" style="width:36px;height:36px;border-radius:12px;border:1px solid #2a2f52;background:transparent;color:inherit;font-size:18px">‹</button>
+   <b style="text-transform:capitalize;min-width:118px;text-align:center">${new Date(nowYm+'-02').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b>
+   <button onclick="appShiftMonth(1)" style="width:36px;height:36px;border-radius:12px;border:1px solid #2a2f52;background:transparent;color:inherit;font-size:18px">›</button></div></div>
+  <div class="app-grid"><div class="app-stat"><small>Total recebido</small><b>${money(totJ+totP)}</b></div><div class="app-stat"><small>💸 Juros recebidos</small><b>${money(totJ)}</b></div>
+  <div class="app-stat"><small>↙ Principal recebido</small><b>${money(totP)}</b></div><div class="app-stat"><small>Quantidade</small><b>${pays.length}</b></div></div>
+  <div class="app-sec">Recebimentos do mês</div>
+  ${pays.map(p=>{const l=db.loans.find(x=>x.id===p.loanId);return `<div class="app-card"><div class="nm">${esc(l?clientName(l.clientId):'—')}</div><div class="sub">${fmtDate(p.date)}${p.bankAccount?' • '+esc(p.bankAccount):''}</div><div class="amt">${money(Number(p.interestPaid||0)+Number(p.principalPaid||0))}</div><div class="sub">juros ${money(p.interestPaid||0)} • principal ${money(p.principalPaid||0)}</div></div>`}).join('')||'<div class="app-empty">Nenhum recebimento neste mês.</div>'}`;
  }else if(appTab==='mais'){
   el.innerHTML=`<div class="app-title">Mais</div><div class="app-menu">
   ${[['dashboard','📊 Dashboard completo'],['rapido','⚡ Lançamentos'],['cartoes','💳 Cartões e Aportes'],['emprestados','↗ Emprestados do mês'],['recebidos','↙ Recebidos do mês'],['anotacoes','📝 Anotações'],['caixa','💰 Caixa'],['config','⚙ Configurações e Drive']].map(([p,t])=>`<button class="secondary" onclick="appOpenPage('${p}')">${t}</button>`).join('')}
@@ -2267,7 +2280,7 @@ let supaClient=null,supaConnected=false,supaLastHash=null,supaTimer=null,supaBus
 function supaConfig(){try{return JSON.parse(localStorage.getItem(SUPA_CFG)||'{}')}catch(e){return{}}}
 function supaSaveConfig(p){const c={...supaConfig(),...p};try{localStorage.setItem(SUPA_CFG,JSON.stringify(c))}catch(e){}return c}
 function supaMode(){return (document.getElementById('supaMode')?.value||supaConfig().mode||'principal')==='consulta'?'consulta':'principal'}
-function supaStatus(t){const el=document.getElementById('supaStatus');if(el)el.textContent=t}
+function supaStatus(t){const el=document.getElementById('supaStatus');if(el)el.textContent=t;const dot=document.getElementById('supaDot'),pt=document.getElementById('supaPillText');if(dot)dot.style.background=supaConnected?'#34d399':'#f87171';if(pt)pt.textContent=supaConnected?'Supabase conectado':'Supabase não conectado';if(document.body.classList.contains('apppage')&&appTab==='inicio')appRender()}
 function supaHash(){const str=JSON.stringify(db);let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return String(h)}
 function supaGetClient(){if(!window.supabase)return null;if(!supaClient)supaClient=window.supabase.createClient(SUPA_URL,SUPA_KEY);return supaClient}
 async function supaConnect(auto){
