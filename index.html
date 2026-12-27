@@ -2284,10 +2284,11 @@ async function supaInitialSync(){
   supaConnected=true;
   if(data&&data.dados&&data.dados.clients){
     const remote=JSON.stringify(data.dados);
-    if(remote!==JSON.stringify(db)){
+    if(remote!==JSON.stringify(db)&&localStorage.getItem('gestao_financeira_supabase_hash')===supaHash()){db={...db,...data.dados,config:{...db.config,...(data.dados.config||{})}};localStorage.setItem(KEY,JSON.stringify(db));load();supaLastHash=supaHash();localStorage.setItem('gestao_financeira_supabase_hash',supaLastHash);supaStatus('Supabase conectado e sincronizado.');return}
+      if(remote!==JSON.stringify(db)){
       if(supaMode()==='consulta'||confirm('Há dados no Supabase diferentes dos deste aparelho.\n\nOK = usar os dados do Supabase (recomendado no celular novo).\nCancelar = manter os deste aparelho e enviar por cima.')){
         db={...db,...data.dados,config:{...db.config,...(data.dados.config||{})}};
-        localStorage.setItem(KEY,JSON.stringify(db));load();supaLastHash=supaHash();
+        localStorage.setItem(KEY,JSON.stringify(db));load();supaLastHash=supaHash();localStorage.setItem('gestao_financeira_supabase_hash',supaLastHash);
         supaStatus('Supabase conectado — dados baixados.');return;
       }
     }
@@ -2299,7 +2300,7 @@ async function supaInitialSync(){
 }
 async function supaUpload(){
   if(!supaConnected||supaMode()==='consulta')return;
-  const client=supaGetClient();supaLastHash=supaHash();
+  const client=supaGetClient();supaLastHash=supaHash();localStorage.setItem('gestao_financeira_supabase_hash',supaLastHash);
   const {error}=await client.from('gestao_financeira').upsert({id:'principal',dados:db,atualizado_em:new Date().toISOString()});
   if(error)supaStatus('Falha ao enviar: '+error.message);
   else supaStatus('Supabase sincronizado às '+new Date().toLocaleTimeString('pt-BR')+'.');
@@ -2312,7 +2313,7 @@ async function supaPoll(){
     const {data}=await client.from('gestao_financeira').select('dados').eq('id','principal').maybeSingle();
     if(data&&data.dados&&JSON.stringify(data.dados)!==JSON.stringify(db)&&(supaMode()==='consulta'||supaHash()===supaLastHash)){
       db={...db,...data.dados,config:{...db.config,...(data.dados.config||{})}};
-      localStorage.setItem(KEY,JSON.stringify(db));load();supaLastHash=supaHash();
+      localStorage.setItem(KEY,JSON.stringify(db));load();supaLastHash=supaHash();localStorage.setItem('gestao_financeira_supabase_hash',supaLastHash);
       supaStatus('Atualizado pelo outro aparelho às '+new Date().toLocaleTimeString('pt-BR')+'.');
     }
   }catch(e){}
