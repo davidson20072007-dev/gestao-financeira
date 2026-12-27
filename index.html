@@ -2112,14 +2112,13 @@ window.addEventListener('online',()=>driveAutoCheck());
 <div id="mobileApp"></div>
 <nav id="appNav">
  <button data-app="inicio" class="active"><span>⌂</span>Início</button>
- <button data-app="receber"><span>⬇</span>Receber</button>
  <button data-app="agenda"><span>📅</span>Agenda</button>
- <button data-app="clientes"><span>👥</span>Clientes</button>
  <button data-app="mais"><span>☰</span>Mais</button>
 </nav>
 <script>
 /* REV148 — modo app no celular. PC intacto. */
-let appTab='inicio',appSearch='';
+let appTab='inicio',appSearch='',appMonth=null;
+function appShiftMonth(n){const cur=appMonth||dateISO().slice(0,7);const d=new Date(cur+'-02');d.setMonth(d.getMonth()+n);appMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');appRender()}
 function appDue(l){const i=cycleInfo(l);const diff=Math.round((parseDate(i.next)-parseDate(dateISO()))/86400000);return{next:i.next,diff}}
 function appBadge(d){return d.diff<0?`<span class="app-badge late">${-d.diff} dia(s) atrasado</span>`:d.diff===0?'<span class="app-badge today">Vence hoje</span>':`<span class="app-badge">Vence em ${d.diff} dia(s)</span>`}
 function appPhone(c){return String(c?.phone||'').replace(/\D/g,'')}
@@ -2140,7 +2139,7 @@ function appRender(){
   const atrasoComJuros=atraso.filter(x=>Number(x.l.interest)>0);
   const saude=principal>0?Math.round((1-atrasadoP/principal)*100):100;
   const circ=2*Math.PI*44,off=circ*(1-saude/100);
-  const ym=d=>d.slice(0,7),nowYm=dateISO().slice(0,7);
+  const ym=d=>d.slice(0,7),nowYm=appMonth||dateISO().slice(0,7);
   const jurosMes=db.payments.filter(p=>ym(p.date||'')===nowYm).reduce((s,p)=>s+Number(p.interestPaid||0),0);
   const princMes=db.payments.filter(p=>ym(p.date||'')===nowYm).reduce((s,p)=>s+Number(p.principalPaid||0),0);
   const emprMes=db.loans.filter(l=>ym(l.date||'')===nowYm).reduce((s,l)=>s+Number(l.initial||0),0);
@@ -2158,11 +2157,19 @@ function appRender(){
   const top=Object.entries(byClient).sort((a,b)=>b[1]-a[1]).slice(0,5);const maxT=Math.max(1,...top.map(t=>t[1]));
   const bar=(label,val,max,color)=>`<div class="app-bar"><div class="lab"><span>${label}</span><b>${money(val)}</b></div><div class="app-track"><div class="app-fill" style="width:${Math.max(2,val/max*100)}%;background:${color}"></div></div></div>`;
   const maxC=Math.max(1,principal,juros,caixa);
-  el.innerHTML=`<div class="app-hello">Gestão Financeira</div><div class="app-title">Início</div>
+  el.innerHTML=`<div class="app-hello">Gestão Financeira</div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+   <div class="app-title">Início</div>
+   <div style="display:flex;align-items:center;gap:6px">
+    <button onclick="appShiftMonth(-1)" style="width:36px;height:36px;border-radius:12px;border:1px solid #2a2f52;background:transparent;color:inherit;font-size:18px">‹</button>
+    <b style="text-transform:capitalize;min-width:118px;text-align:center">${new Date(nowYm+'-02').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b>
+    <button onclick="appShiftMonth(1)" style="width:36px;height:36px;border-radius:12px;border:1px solid #2a2f52;background:transparent;color:inherit;font-size:18px">›</button>
+   </div>
+  </div>
   <div class="app-hero"><small>Total a receber</small><b>${money(total)}</b><small>${loans.length} operação(ões) ativa(s) • juros pendentes ${money(juros)}</small></div>
   <div class="app-card app-ring">
    <svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="#232847" stroke-width="11"/><circle cx="52" cy="52" r="44" fill="none" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}" transform="rotate(-90 52 52)"/><text x="52" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${saude}%</text><text x="52" y="68" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">em dia</text></svg>
-   <div class="app-legend"><b>Saúde da carteira</b><br>🟢 Principal em dia: ${money(principal-atrasadoP)}<br>🔴 Juros atrasados: ${money(atrasadoJ)}<br>📅 Vence hoje: ${hoje.length} • Atrasados: ${atrasoComJuros.length}</div>
+   <div class="app-legend"><b>Saúde da carteira</b><br>🟢 Principal emprestado: ${money(principal)}<br>🔴 Juros atrasados: ${money(atrasadoJ)}<br>📅 Vence hoje: ${hoje.length} • Atrasados: ${atrasoComJuros.length}</div>
   </div>
   <div class="app-card" style="border-color:#155e63;background:linear-gradient(135deg,#0d2f3a,#171a2e)"><small style="font-size:13px;opacity:.85">⏳ Juros a receber até o fim do mês</small><div style="font-size:32px;font-weight:800;margin:4px 0">${money(jurosFimMes)}</div><small style="opacity:.8">${qtdFimMes} vencimento(s) até ${fmtDate(fimMesISO)}, incluindo atrasados</small></div>
   <div class="app-sec">Resumo do mês</div>
@@ -2178,8 +2185,7 @@ function appRender(){
   <div class="app-sec">Top devedores</div><div class="app-card">
    ${top.map(([cid,v],i)=>`<div class="app-rank"><div class="pos">${i+1}</div><div class="info"><div class="nm">${esc(clientName(cid))}</div><div class="app-track"><div class="app-fill" style="width:${v/maxT*100}%;background:#fbbf24"></div></div></div><b>${money(v)}</b></div>`).join('')||'<div class="app-empty">Sem operações ativas.</div>'}
   </div>
-  <div class="app-sec">Pra receber agora</div>${[...atraso,...hoje].map(x=>appLoanCard(x.l)).join('')||'<div class="app-empty">Nada vencido nem vencendo hoje. 🎉</div>'}
-  ${prox.length?`<div class="app-sec">Próximos 7 dias</div>${prox.map(x=>appLoanCard(x.l)).join('')}`:''}`;
+`;
  }else if(appTab==='agenda'){
   const now=new Date(),y=now.getFullYear(),m=now.getMonth();
   const first=new Date(y,m,1),daysIn=new Date(y,m+1,0).getDate(),startDow=first.getDay();
@@ -2224,7 +2230,7 @@ function appInit(){
 }
 window.addEventListener('resize',appInit);
 window.addEventListener('load',()=>setTimeout(appInit,300));
-setInterval(()=>{if(document.body.classList.contains('apppage')&&appTab!=='clientes')appRender()},8000);
+setInterval(()=>{const ae=document.activeElement;if(document.body.classList.contains('apppage')&&appTab==='inicio'&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&!document.querySelector('.modal.show,.modal-backdrop.show'))appRender()},8000);
 </script>
 
 
