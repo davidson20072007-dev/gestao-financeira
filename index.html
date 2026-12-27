@@ -1060,19 +1060,7 @@ function renderAccount(){
 function renderCash(){
 $('cashBalance').textContent=money(cashBalance());$('cashIn').textContent=money(db.cash.reduce((s,m)=>s+m.in,0));$('cashOut').textContent=money(db.cash.reduce((s,m)=>s+m.out,0));$('cashCapital').textContent=money(db.cash.filter(m=>m.type==='APORTE').reduce((s,m)=>s+m.in,0));
 $('cashTable').innerHTML=[...db.cash].sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<tr><td>${fmtDate(m.date)}</td><td>${esc(m.type)}</td><td>${esc(m.desc)}</td><td class="green">${m.in?money(m.in):'—'}</td><td class="red">${m.out?money(m.out):'—'}</td><td><div class="actions"><button class="secondary" onclick="editCash('${m.id}')" ${m.loanId?'disabled title="Edite pela colocação ou recebimento"':''}>Editar</button><button class="danger" onclick="deleteCash('${m.id}')" ${m.loanId?'disabled title="Movimentação vinculada a uma colocação/recebimento"':''}>Excluir</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhuma movimentação no caixa.</td></tr>'}
-function defaultCardDebts(){return {months:[
-{key:'2026-11',label:'NOVEMBRO',values:[2089.64,1848.77,577.81,677.61]},
-{key:'2026-12',label:'DEZEMBRO',values:[964.45,1848.77,577.81,677.61]},
-{key:'2027-01',label:'JANEIRO',values:[964.45,1387.02,577.81,677.61]},
-{key:'2027-02',label:'FEVEREIRO',values:[396.35,1274.15,215.49,513.18]},
-{key:'2027-03',label:'MARÇO',values:[397.72,1274.15,215.49,513.06]},
-{key:'2027-04',label:'ABRIL',values:[0,1027.88,215.49,205.22]},
-{key:'2027-05',label:'MAIO',values:[0,761.09,0,0]},
-{key:'2027-06',label:'JUNHO',values:[0,761.09,0,0]},
-{key:'2027-07',label:'JULHO',values:[0,761.09,0,0]},
-{key:'2027-08',label:'AGOSTO',values:[0,761.09,0,0]},
-{key:'2027-09',label:'SETEMBRO',values:[0,761.09,0,0]},
-{key:'2027-10',label:'OUTUBRO',values:[0,761.09,0,0]}],cards:[{name:'NUBANK',day:25,color:'#7030a0'},{name:'MERCADO P',day:15,color:'#555b65'},{name:'SANTANDER',day:3,color:'#d71920'},{name:'PICPAY',day:5,color:'#00a85a'}]}}
+function defaultCardDebts(){return {months:[],cards:[]}}
 function ensureCardDebts(){if(!db.cardDebts)db.cardDebts=defaultCardDebts();db.cardDebts.cards||=[];db.cardDebts.months||=[];db.cardDebts.months.forEach(m=>{m.values||=[];while(m.values.length<db.cardDebts.cards.length)m.values.push(0)})}
 function renderCardDebts(){
  ensureCardDebts();db.cardDebts.forecastPaid||={};
@@ -2610,13 +2598,7 @@ window.addEventListener('load',()=>{
 
 
 const NOTES_STORAGE_KEY='gestao_financeira_anotacoes_rev68';
-const NOTE_DEFAULTS=[
- {group:'income',date:'',description:'EM CONTA',value:669.97,obs:''},
- {group:'income',date:'',description:'EM DINHEIRO',value:0,obs:''},
- {group:'income',date:'',description:'A ENTRAR FINAL NOVEMBRO',value:4212.80,obs:''},
- {group:'expense',date:'',description:'CARTÕES',value:3938,obs:''},
- {group:'expense',date:'',description:'EMPRESTAR',value:700,obs:''}
-];
+const NOTE_DEFAULTS=[{group:'income',date:'',description:'EM CONTA',value:0,obs:''},{group:'income',date:'',description:'EM DINHEIRO',value:0,obs:''},{group:'expense',date:'',description:'CARTÕES',value:0,obs:''}];
 let noteData=[];
 function parseNoteMoney(value){
  if(typeof value==='number')return Number.isFinite(value)?value:0;
