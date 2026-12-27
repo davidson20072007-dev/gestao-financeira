@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV150</title>
+<title>Gestão Financeira Local — REV151</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -475,6 +475,7 @@ html.theme-dark dialog.history-wide .history-observation{background:#282148!impo
 html.theme-dark dialog.history-wide .history-observation strong{color:#fff!important}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <script>try{if(localStorage.getItem('gestao_financeira_theme_v1')!=='light')document.documentElement.classList.add('theme-dark')}catch(e){}</script>
@@ -624,16 +625,17 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="panel"><h2>Limpar histórico</h2><p class="muted">Apaga todos os clientes, colocações, recebimentos e movimentações de caixa deste navegador. As regras financeiras (taxa e duração do ciclo) serão mantidas. Esta ação não pode ser desfeita; baixe um backup antes.</p><button class="danger" onclick="clearAllHistory()">Zerar todo o histórico</button></div>
 <div class="panel"><h2>Backup completo e restauração</h2><p class="muted">O backup JSON guarda todos os dados e configurações para restaurar o sistema integralmente.</p><div class="actions"><button onclick="backup()">Baixar backup completo (JSON)</button><label class="btn secondary" style="display:inline-flex;align-items:center;cursor:pointer">Restaurar backup JSON<input type="file" accept=".json,application/json" style="display:none" onchange="restore(event)"></label></div><hr style="border:0;border-top:1px solid var(--line);margin:17px 0"><h2>Exportar / importar pelo Excel</h2><p class="muted">Exporte cada tabela em CSV compatível com Excel. Para importar, selecione o tipo de tabela e escolha o CSV correspondente. Faça backup JSON antes de importar.</p><div class="formgrid"><div class="field"><label>Tipo de arquivo CSV para importar</label><select id="csvType"><option value="clients">Clientes</option><option value="loans">Colocações</option><option value="payments">Recebimentos</option><option value="cash">Movimentações do caixa</option></select></div><div class="field"><label>Arquivo CSV</label><input id="csvFile" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button class="secondary" onclick="exportAllCSV()">Exportar tabelas para Excel (4 CSVs)</button><button onclick="importCSV()">Importar CSV selecionado</button></div><p class="small">A importação substitui somente a tabela escolhida. O backup JSON é a forma recomendada para transportar/restaurar o sistema completo.</p></div>
 
-<div class="panel" id="drivePanel"><h2>Google Drive — sincronização entre celulares</h2>
-<p class="small">O sistema guarda os dados no arquivo <strong>dados-gestao-financeira.json</strong>, dentro da pasta <strong>Gestão Financeira</strong> do seu Google Drive. No celular <strong>principal</strong>, toda alteração é enviada automaticamente para esse arquivo. No celular de <strong>consulta</strong>, o sistema só baixa e mostra os dados — compartilhe a pasta/arquivo com a conta dele somente como <strong>Leitor</strong>.</p>
+<div class="panel" id="supaPanel"><h2>Supabase — sincronização entre celulares</h2>
+<p class="small">Mesmo esquema da Gestão Pessoal: sem Drive. Entre uma vez com e-mail e senha e fica logado — toda alteração sincroniza sozinha. No aparelho de <strong>consulta</strong>, o sistema só baixa e mostra os dados, nunca salva por cima.</p>
 <div class="formgrid">
-<div class="field"><label>Client ID do Google (OAuth)</label><input id="driveClientId" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off"></div>
-<div class="field"><label>Este aparelho é</label><select id="driveMode"><option value="principal">Principal — edita e salva no Drive</option><option value="consulta">Consulta — só vê, não salva</option></select></div>
+<div class="field"><label>E-mail</label><input id="supaEmail" type="email" placeholder="seuemail@gmail.com" autocomplete="off"></div>
+<div class="field"><label>Senha</label><input id="supaSenha" type="password" placeholder="sua senha" autocomplete="off"></div>
+<div class="field"><label>Este aparelho é</label><select id="supaMode"><option value="principal">Principal — edita e salva</option><option value="consulta">Consulta — só vê, não salva</option></select></div>
 </div>
-<div class="actions"><button onclick="driveConnect()">Conectar Google Drive</button><button class="secondary" onclick="driveSyncNow()">Sincronizar agora</button><button class="secondary" onclick="driveDisconnect()">Desconectar</button></div>
-<p class="small" id="driveStatus">Google Drive não conectado neste aparelho.</p>
+<div class="actions"><button onclick="supaConnect(false)">Entrar e sincronizar</button><button class="secondary" onclick="supaSyncNow()">Sincronizar agora</button><button class="secondary" onclick="supaDisconnect()">Sair</button></div>
+<p class="small" id="supaStatus">Supabase não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV150, os dados continuam salvos neste aparelho e, quando você conecta o Google Drive acima, o arquivo de dados é sincronizado com a sua pasta no Drive. Não compartilhe o arquivo de dados como Editor com o aparelho de consulta: compartilhe somente como Leitor. Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV151, os dados ficam neste aparelho e sincronizam pelo Supabase (mesmo projeto da Gestão Pessoal, tabela própria). Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -654,7 +656,7 @@ const addDays=(s,n)=>{let d=parseDate(s);d.setDate(d.getDate()+n);return d.getFu
 const fmtDate=s=>s?parseDate(s).toLocaleDateString('pt-BR'):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x,config:{...db.config,...x.config}}}catch(e){alert('Não foi possível ler os dados locais. Restaure um backup.')} if(!db.cardDebts)db.cardDebts=defaultCardDebts(); $('rate').value=db.config.rate;$('cycleDays').value=db.config.cycleDays;['brandTitle','brandSubtitle','brandMode'].forEach(k=>{const el=$(k+'Input');if(el)el.value=db.config[k]||({brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'}[k])});applyBranding();renderLastUpdate();refresh();updateClientDisplayOrderUI()}
-function persist(){const now=Date.now();localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('gestao_financeira_last_data_update',String(now));renderLastUpdate();if(typeof scheduleDriveUpload==='function')scheduleDriveUpload()}
+function persist(){const now=Date.now();localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('gestao_financeira_last_data_update',String(now));renderLastUpdate();if(typeof supaScheduleUpload==='function')supaScheduleUpload()}
 function renderLastUpdate(){const el=$('lastUpdateText');if(!el)return;const stamp=Number(localStorage.getItem('gestao_financeira_last_data_update')||0);el.textContent=stamp?new Date(stamp).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Ainda não há registro de atualização nesta versão.'}
 function clientName(id){return db.clients.find(c=>c.id===id)?.name||'Cliente removido'}
 // REV97: altera somente a ordem de exibição; preserva a ordem original do cadastro e os IDs.
@@ -1475,7 +1477,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV150'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV151'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1493,7 +1495,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV150_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV151_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -1950,12 +1952,7 @@ setInterval(()=>{if(!driveToken||driveBusy)return;if(driveMode()==='principal'&&
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)driveAutoCheck()});
 window.addEventListener('focus',()=>driveAutoCheck());
 window.addEventListener('online',()=>driveAutoCheck());
-window.addEventListener('load',()=>{
- const cfg=driveConfig();
- if($('driveClientId')&&cfg.clientId)$('driveClientId').value=cfg.clientId;
- if($('driveMode')&&cfg.mode)$('driveMode').value=cfg.mode;
- if(cfg.clientId)setTimeout(()=>driveConnect(true),800);
-});
+/* REV151: Drive nao conecta mais; sincronizacao e pelo Supabase */
 </script>
 
 
@@ -2251,6 +2248,88 @@ setInterval(()=>{if(document.body.classList.contains('apppage')&&appTab!=='clien
 }
 </style>
 
+<script>
+/* REV151 — sincronização Supabase (mesmo projeto da Gestão Pessoal) */
+const SUPA_URL='https://wxqhwwugdgeukfnuvcda.supabase.co';
+const SUPA_KEY='sb_publishable_9-fRbCAvISz7IwM6k_4kRw_DFS6eUI2';
+const SUPA_CFG='gestao_financeira_supabase_v1';
+let supaClient=null,supaConnected=false,supaLastHash=null,supaTimer=null,supaBusy=false;
+function supaConfig(){try{return JSON.parse(localStorage.getItem(SUPA_CFG)||'{}')}catch(e){return{}}}
+function supaSaveConfig(p){const c={...supaConfig(),...p};try{localStorage.setItem(SUPA_CFG,JSON.stringify(c))}catch(e){}return c}
+function supaMode(){return (document.getElementById('supaMode')?.value||supaConfig().mode||'principal')==='consulta'?'consulta':'principal'}
+function supaStatus(t){const el=document.getElementById('supaStatus');if(el)el.textContent=t}
+function supaHash(){const str=JSON.stringify(db);let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return String(h)}
+function supaGetClient(){if(!window.supabase)return null;if(!supaClient)supaClient=window.supabase.createClient(SUPA_URL,SUPA_KEY);return supaClient}
+async function supaConnect(auto){
+  const email=(document.getElementById('supaEmail')?.value||supaConfig().email||'').trim();
+  const senha=document.getElementById('supaSenha')?.value||'';
+  supaSaveConfig({email,mode:supaMode()});
+  const client=supaGetClient();
+  if(!client){if(auto)setTimeout(()=>supaConnect(true),1500);else supaStatus('Supabase ainda carregando.');return}
+  supaStatus('Conectando ao Supabase…');
+  try{
+    const {data}=await client.auth.getSession();
+    if(!data.session){
+      if(auto||!senha){supaStatus('Supabase desconectado. Digite a senha e toque em Entrar.');return}
+      const {error}=await client.auth.signInWithPassword({email,password:senha});
+      if(error){supaStatus('Login recusado: '+error.message);return}
+    }
+    await supaInitialSync();
+  }catch(e){supaStatus('Falha no Supabase: '+e.message)}
+}
+async function supaInitialSync(){
+  const client=supaGetClient();
+  const {data,error}=await client.from('gestao_financeira').select('dados').eq('id','principal').maybeSingle();
+  if(error)throw new Error(error.message);
+  supaConnected=true;
+  if(data&&data.dados&&data.dados.clients){
+    const remote=JSON.stringify(data.dados);
+    if(remote!==JSON.stringify(db)){
+      if(supaMode()==='consulta'||confirm('Há dados no Supabase diferentes dos deste aparelho.\n\nOK = usar os dados do Supabase (recomendado no celular novo).\nCancelar = manter os deste aparelho e enviar por cima.')){
+        db={...db,...data.dados,config:{...db.config,...(data.dados.config||{})}};
+        localStorage.setItem(KEY,JSON.stringify(db));load();supaLastHash=supaHash();
+        supaStatus('Supabase conectado — dados baixados.');return;
+      }
+    }
+    supaLastHash=supaHash();await supaUpload();
+  }else{
+    await supaUpload();
+  }
+  supaStatus('Supabase conectado e sincronizado.');
+}
+async function supaUpload(){
+  if(!supaConnected||supaMode()==='consulta')return;
+  const client=supaGetClient();supaLastHash=supaHash();
+  const {error}=await client.from('gestao_financeira').upsert({id:'principal',dados:db,atualizado_em:new Date().toISOString()});
+  if(error)supaStatus('Falha ao enviar: '+error.message);
+  else supaStatus('Supabase sincronizado às '+new Date().toLocaleTimeString('pt-BR')+'.');
+}
+function supaScheduleUpload(){if(!supaConnected||supaMode()==='consulta')return;clearTimeout(supaTimer);supaTimer=setTimeout(supaUpload,900)}
+async function supaPoll(){
+  if(!supaConnected||supaBusy)return;supaBusy=true;
+  try{
+    const client=supaGetClient();
+    const {data}=await client.from('gestao_financeira').select('dados').eq('id','principal').maybeSingle();
+    if(data&&data.dados&&JSON.stringify(data.dados)!==JSON.stringify(db)&&(supaMode()==='consulta'||supaHash()===supaLastHash)){
+      db={...db,...data.dados,config:{...db.config,...(data.dados.config||{})}};
+      localStorage.setItem(KEY,JSON.stringify(db));load();supaLastHash=supaHash();
+      supaStatus('Atualizado pelo outro aparelho às '+new Date().toLocaleTimeString('pt-BR')+'.');
+    }
+  }catch(e){}
+  supaBusy=false;
+}
+function supaSyncNow(){if(supaConnected){supaPoll();supaUpload()}else supaConnect(false)}
+async function supaDisconnect(){const c=supaGetClient();if(c)await c.auth.signOut();supaConnected=false;supaStatus('Supabase desconectado.')}
+setInterval(supaPoll,12000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)supaPoll()});
+window.addEventListener('focus',supaPoll);
+window.addEventListener('load',()=>{
+  const c=supaConfig();
+  const em=document.getElementById('supaEmail');if(em&&c.email)em.value=c.email;
+  const md=document.getElementById('supaMode');if(md&&c.mode)md.value=c.mode;
+  setTimeout(()=>supaConnect(true),800);
+});
+</script>
 </body></html>
 <style>
 /* REV17: painéis de resumo no topo como no modelo visual escolhido */
