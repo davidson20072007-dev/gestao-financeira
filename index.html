@@ -2113,6 +2113,7 @@ window.addEventListener('online',()=>driveAutoCheck());
 <nav id="appNav">
  <button data-app="inicio" class="active"><span>⌂</span>Início</button>
  <button data-app="agenda"><span>📅</span>Agenda</button>
+ <button data-app="clientes"><span>👥</span>Clientes</button>
  <button data-app="mais"><span>☰</span>Mais</button>
 </nav>
 <script>
@@ -2122,7 +2123,7 @@ function appShiftMonth(n){const cur=appMonth||dateISO().slice(0,7);const d=new D
 function appDue(l){const i=cycleInfo(l);const diff=Math.round((parseDate(i.next)-parseDate(dateISO()))/86400000);return{next:i.next,diff}}
 function appBadge(d){return d.diff<0?`<span class="app-badge late">${-d.diff} dia(s) atrasado</span>`:d.diff===0?'<span class="app-badge today">Vence hoje</span>':`<span class="app-badge">Vence em ${d.diff} dia(s)</span>`}
 function appPhone(c){return String(c?.phone||'').replace(/\D/g,'')}
-function appWhats(loanId){const l=db.loans.find(x=>x.id===loanId);if(!l)return;const c=db.clients.find(x=>x.id===l.clientId);let ph=appPhone(c);if(ph.startsWith('55')&&ph.length>11)ph=ph.slice(2);if(!ph){alert('Este cliente não tem telefone cadastrado.');return}const msg=encodeURIComponent(`Olá, ${clientName(l.clientId)}! Passando pra lembrar do vencimento: juros de ${money(l.interest)} com vencimento em ${fmtDate(appDue(l).next)}. Qualquer dúvida me chama.`);window.open('https://wa.me/55'+ph+'?text='+msg,'_blank')}
+function appWhats(loanId){const l=db.loans.find(x=>x.id===loanId);if(!l)return;const c=db.clients.find(x=>x.id===l.clientId);let ph=appPhone(c);if(ph.startsWith('55')&&ph.length>11)ph=ph.slice(2);if(ph.startsWith('0'))ph=ph.slice(1);if(ph.length===8||ph.length===9)ph='21'+ph;if(!ph){alert('Este cliente não tem telefone cadastrado.');return}const msg=encodeURIComponent(`Olá, ${clientName(l.clientId)}! Passando pra lembrar do vencimento: juros de ${money(l.interest)} com vencimento em ${fmtDate(appDue(l).next)}. Qualquer dúvida me chama.`);window.open('https://wa.me/55'+ph+'?text='+msg,'_blank')}
 function appReceive(loanId){const l=db.loans.find(x=>x.id===loanId);payLoan(loanId);setTimeout(()=>{const a=$('pAmount');if(a&&l){a.value=Number(l.interest)>0?l.interest:'';a.focus()}},60)}
 function appLoanCard(l){const d=appDue(l);return `<div class="app-card"><div class="nm">${esc(clientName(l.clientId))}</div><div class="sub">${appBadge(d)} &nbsp;${fmtDate(d.next)} • Principal ${money(l.principal)}</div><div class="amt">${money(l.interest)}</div><div class="sub">juros pendentes</div><div class="app-actions"><button onclick="appReceive('${l.id}')">Receber</button><button class="secondary" onclick="appWhats('${l.id}')">Cobrar no WhatsApp</button></div></div>`}
 function appRender(){
