@@ -2220,6 +2220,8 @@ function appRender(){
    <button onclick="appShiftMonth(1)" style="width:36px;height:36px;border-radius:12px;border:1px solid #2a2f52;background:transparent;color:inherit;font-size:18px">›</button></div></div>
   <div class="app-grid"><div class="app-stat"><small>Total recebido</small><b>${money(totJ+totP)}</b></div><div class="app-stat"><small>💸 Juros recebidos</small><b>${money(totJ)}</b></div>
   <div class="app-stat"><small>↙ Principal recebido</small><b>${money(totP)}</b></div><div class="app-stat"><small>Quantidade</small><b>${pays.length}</b></div></div>
+  <div class="app-sec">Recebido por conta</div>
+  <div class="app-grid">${['THAIS','DAVIDSON','LEA'].map(b=>`<div class="app-stat"><small>${b}</small><b>${money(pays.filter(p=>p.bankAccount===b).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div>`).join('')}<div class="app-stat"><small>Sem conta</small><b>${money(pays.filter(p=>!p.bankAccount).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div></div>
   <div class="app-sec">Recebimentos do mês</div>
   ${pays.map(p=>{const l=db.loans.find(x=>x.id===p.loanId);return `<div class="app-card"><div class="nm">${esc(l?clientName(l.clientId):'—')}</div><div class="sub">${fmtDate(p.date)}${p.bankAccount?' • '+esc(p.bankAccount):''}</div><div class="amt">${money(Number(p.interestPaid||0)+Number(p.principalPaid||0))}</div><div class="sub">juros ${money(p.interestPaid||0)} • principal ${money(p.principalPaid||0)}</div></div>`}).join('')||'<div class="app-empty">Nenhum recebimento neste mês.</div>'}`;
  }else if(appTab==='mais'){
