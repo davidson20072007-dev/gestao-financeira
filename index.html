@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV151</title>
+<title>Gestão Financeira Local — REV154</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -640,7 +640,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="actions"><button onclick="supaConnect(false)">Entrar e sincronizar</button><button class="secondary" onclick="supaSyncNow()">Sincronizar agora</button><button class="secondary" onclick="supaDisconnect()">Sair</button></div>
 <p class="small" id="supaStatus">Supabase não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV151, os dados ficam neste aparelho e sincronizam pelo Supabase (mesmo projeto da Gestão Pessoal, tabela própria). Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV154, os dados ficam neste aparelho e sincronizam pelo Supabase (mesmo projeto da Gestão Pessoal, tabela própria). Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -661,7 +661,7 @@ const addDays=(s,n)=>{let d=parseDate(s);d.setDate(d.getDate()+n);return d.getFu
 const fmtDate=s=>s?parseDate(s).toLocaleDateString('pt-BR'):'—';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)db={...db,...x,config:{...db.config,...x.config}}}catch(e){alert('Não foi possível ler os dados locais. Restaure um backup.')} if(!db.cardDebts)db.cardDebts=defaultCardDebts(); $('rate').value=db.config.rate;$('cycleDays').value=db.config.cycleDays;['brandTitle','brandSubtitle','brandMode'].forEach(k=>{const el=$(k+'Input');if(el)el.value=db.config[k]||({brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'}[k])});applyBranding();renderLastUpdate();refresh();updateClientDisplayOrderUI()}
-function persist(){const now=Date.now();localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('gestao_financeira_last_data_update',String(now));renderLastUpdate();if(typeof supaScheduleUpload==='function')supaScheduleUpload()}
+function persist(){const now=Date.now();localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem('gestao_financeira_dirty',String(now));localStorage.setItem('gestao_financeira_last_data_update',String(now));renderLastUpdate();if(typeof supaScheduleUpload==='function')supaScheduleUpload()}
 function renderLastUpdate(){const el=$('lastUpdateText');if(!el)return;const stamp=Number(localStorage.getItem('gestao_financeira_last_data_update')||0);el.textContent=stamp?new Date(stamp).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}):'Ainda não há registro de atualização nesta versão.'}
 function clientName(id){return db.clients.find(c=>c.id===id)?.name||'Cliente removido'}
 // REV97: altera somente a ordem de exibição; preserva a ordem original do cadastro e os IDs.
@@ -976,6 +976,7 @@ const BANK_ACCOUNTS=['THAIS','DAVIDSON','LEA'];
 function bankOptions(selected=''){return '<option value="">Selecione</option>'+BANK_ACCOUNTS.map(a=>`<option value="${a}" ${selected===a?'selected':''}>${a}</option>`).join('');}
 function assignReceiptAccount(id,value){const p=db.payments.find(x=>x.id===id);if(!p||!BANK_ACCOUNTS.includes(value))return;p.bankAccount=value;db.cash.filter(m=>m.paymentId===id).forEach(m=>m.bankAccount=value);persist();refresh();}
 function renderQuickEntries(){
+ const _keep={};document.querySelectorAll('#quickLoansTable input,#quickLoansTable select,#quickPaymentsTable input,#quickPaymentsTable select').forEach(el=>{if(el.id&&el.value!=='')_keep[el.id]=el.value});
  const dateEl=$('quickDate');if(dateEl&&!dateEl.value)dateEl.value=dateISO();
  const clientEl=$('quickClient');
  if(clientEl){const current=clientEl.value||'TODOS';clientEl.innerHTML='<option value="TODOS">Todos os clientes</option>'+orderedClients().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');clientEl.value=db.clients.some(c=>c.id===current)?current:'TODOS';}
@@ -985,10 +986,11 @@ function renderQuickEntries(){
  const dueDateEl=$('quickDueDate');const dueDate=dueDateEl?dueDateEl.value:'';
  const ls=db.loans.filter(l=>(selected==='TODOS'||l.clientId===selected)&&(!dueDate||(l.status!=='QUITADO'&&Number(l.principal)>0?cycleInfo(l).next===dueDate:db.payments.filter(p=>p.loanId===l.id).some(p=>p.date===dueDate)))).slice().sort((a,b)=>{const an=a.status==='QUITADO'?((db.payments.filter(p=>p.loanId===a.id).sort((x,y)=>y.date.localeCompare(x.date))[0]||{}).date||''):cycleInfo(a).next;const bn=b.status==='QUITADO'?((db.payments.filter(p=>p.loanId===b.id).sort((x,y)=>y.date.localeCompare(x.date))[0]||{}).date||''):cycleInfo(b).next;return an.localeCompare(bn)||clientName(a.clientId).localeCompare(clientName(b.clientId))||a.date.localeCompare(b.date)});
  if(getClientDisplayOrder()==='alphabetical')ls.sort((a,b)=>clientName(a.clientId).localeCompare(clientName(b.clientId),'pt-BR',{sensitivity:'base'})||(a.lastCycleDate||'').localeCompare(b.lastCycleDate||''));
- $('quickPaymentsTable').innerHTML=ls.map(l=>{const last=db.payments.filter(p=>p.loanId===l.id).sort((a,b)=>b.date.localeCompare(a.date))[0];const closed=l.status==='QUITADO'||Number(l.principal)<=0&&Number(l.interest)<=0;return `<tr><td class="client-cell">${esc(clientName(l.clientId))}</td><td>${esc(l.id)}${l.observation?` <span class="loan-observation" title="${esc(l.observation)}">📝</span>`:''}</td><td>${fmtDate(l.date)}</td><td>${closed?'—':fmtDate(cycleInfo(l).next)}</td><td>${money(l.principal)}</td><td>${money(l.interest)}</td><td><span class="badge ${closed?'':'ok'}">${closed?'QUITADA':'EM ABERTO'}</span></td><td>${last?fmtDate(last.date)+' · '+money(last.amount):'—'}</td><td>${closed?'—':`<select id="qt-${l.id}"><option value="JUROS">Só juros</option><option value="NORMAL">Juros + principal</option><option value="PRINCIPAL">Só principal</option></select>`}</td><td>${closed?'—':`<input id="qp-${l.id}" type="number" min="0.01" step="0.01" placeholder="0,00" aria-label="Valor recebido de ${esc(clientName(l.clientId))}">`}</td><td>${closed?'—':`<select id="qb-${l.id}" aria-label="Conta de recebimento">${bankOptions()}</select>`}</td><td>${closed?'<span class="small">Quitada</span>':`<button onclick="quickPayment('${l.id}')">Registrar</button>`}</td></tr>`}).join('')||'<tr><td colspan="12" class="empty">Nenhuma operação encontrada para os filtros selecionados.</td></tr>';
+ $('quickPaymentsTable').innerHTML=ls.map(l=>{const last=db.payments.filter(p=>p.loanId===l.id).sort((a,b)=>b.date.localeCompare(a.date))[0];const closed=l.status==='QUITADO'||Number(l.principal)<=0&&Number(l.interest)<=0;return `<tr><td class="client-cell">${esc(clientName(l.clientId))}</td><td>${esc(l.id)}${l.observation?` <span class="loan-observation" title="${esc(l.observation)}">📝</span>`:''}</td><td>${fmtDate(l.date)}</td><td>${closed?'—':fmtDate(cycleInfo(l).next)}</td><td>${money(l.principal)}</td><td>${money(l.interest)}</td><td><span class="badge ${closed?'':'ok'}">${closed?'QUITADA':'EM ABERTO'}</span></td><td>${last?fmtDate(last.date)+' · '+money(last.amount):'—'}</td><td>${closed?'—':`<select id="qt-${l.id}"><option value="JUROS">Só juros</option><option value="NORMAL">Juros + principal</option><option value="PRINCIPAL">Só principal</option></select>`}</td><td>${closed?'—':`<input id="qp-${l.id}" type="number" min="0.01" step="0.01" placeholder="0,00" aria-label="Valor recebido de ${esc(clientName(l.clientId))}">`}</td><td>${closed?'—':`<select id="qb-${l.id}" aria-label="Conta de recebimento">${bankOptions()}</select>`}</td><td>${closed?'<span class="small">Quitada</span>':`<button onclick="quickPayment('${l.id}',this)">Registrar</button>`}</td></tr>`}).join('')||'<tr><td colspan="12" class="empty">Nenhuma operação encontrada para os filtros selecionados.</td></tr>';
+ Object.keys(_keep).forEach(id=>{const el=$(id);if(el)el.value=_keep[id]});
 }
-function quickLoan(clientId){const input=$('ql-'+clientId),amount=round2(input.value),date=$('quickDate').value||dateISO();if(amount<=0){alert('Informe um valor válido para a colocação.');input.focus();return}const id='EMP-'+String(Date.now()).slice(-8);const days=Number(db.config.cycleDays)||30,rate=Number($('qr-'+clientId)?.value??db.config.rate);if(!Number.isFinite(rate)||rate<0){alert('Informe uma taxa de juros válida.');return}const fundingSource=$('qsrc-'+clientId)?.value||'CAIXA';const dueDate=$('qdue-'+clientId)?.value||addDays(date,30);if(dueDate<date){alert('A data para pagamento não pode ser anterior à data da colocação.');return}db.loans.push({id,clientId,date,dueDate,initial:amount,principal:amount,rate,interest:round2(amount*rate/100),lastCycleDate:dueDate,interestInitialized:true,status:'ATIVO',fundingSource,observation:($('qobs-'+clientId)?.value||'').trim()});db.cash.push({id:crypto.randomUUID(),date,type:'COLOCAÇÃO',desc:'Valor emprestado • '+id,in:0,out:amount,loanId:id});persist();refresh();alert('Colocação registrada com sucesso.');}
-function quickPayment(id){const bankAccount=$('qb-'+id)?.value;if(!BANK_ACCOUNTS.includes(bankAccount)){alert('Selecione a conta de recebimento.');return}const l=db.loans.find(x=>x.id===id);if(!l)return;const input=$('qp-'+id),amount=round2(input.value),type=$('qt-'+id).value,date=$('quickDate').value||dateISO();if(amount<=0){alert('Informe um valor recebido válido.');input.focus();return}let ip=0,pp=0;if(type==='JUROS'){if(amount>round2(l.interest)){alert('O valor supera os juros pendentes desta operação.');return}ip=amount}else if(type==='PRINCIPAL'){if(amount>round2(l.principal)){alert('O valor supera o principal em aberto.');return}pp=amount}else{if(amount>round2(l.interest+l.principal)){alert('O valor supera o saldo total da operação.');return}ip=round2(Math.min(amount,l.interest));pp=round2(amount-ip)}l.interest=round2(l.interest-ip);l.principal=round2(l.principal-pp);if(l.principal<.01){l.principal=0;if(l.interest<.01)l.status='QUITADO'}const days=Number(db.config.cycleDays)||30,elapsed=Math.floor((parseDate(date)-parseDate(l.date))/86400000),cycle=Math.floor(elapsed/days);const payment={id:crypto.randomUUID(),loanId:id,clientId:l.clientId,date,cycle,amount,interestPaid:ip,principalPaid:pp,type,bankAccount};db.payments.push(payment);advanceCycleAfterPaidInterest(l,payment,Number(db.config.cycleDays)||30,ip>0&&round2(l.interest)===0);db.cash.push({id:crypto.randomUUID(),date,type:'RECEBIMENTO',desc:'Recebimento • '+id,in:amount,out:0,loanId:id,paymentId:payment.id,bankAccount});persist();refresh();alert('Recebimento registrado com sucesso.')}
+async function quickLoan(clientId){const input=$('ql-'+clientId),amount=round2(input.value),date=$('quickDate').value||dateISO();if(amount<=0){alert('Informe um valor válido para a colocação.');input.focus();return}const id='EMP-'+String(Date.now()).slice(-8);const days=Number(db.config.cycleDays)||30,rate=Number($('qr-'+clientId)?.value??db.config.rate);if(!Number.isFinite(rate)||rate<0){alert('Informe uma taxa de juros válida.');return}const fundingSource=$('qsrc-'+clientId)?.value||'CAIXA';const dueDate=$('qdue-'+clientId)?.value||addDays(date,30);if(dueDate<date){alert('A data para pagamento não pode ser anterior à data da colocação.');return}db.loans.push({id,clientId,date,dueDate,initial:amount,principal:amount,rate,interest:round2(amount*rate/100),lastCycleDate:dueDate,interestInitialized:true,status:'ATIVO',fundingSource,observation:($('qobs-'+clientId)?.value||'').trim()});db.cash.push({id:crypto.randomUUID(),date,type:'COLOCAÇÃO',desc:'Valor emprestado • '+id,in:0,out:amount,loanId:id});persist();refresh();const _ok=typeof supaUpload==='function'?await supaUpload():false;alert(_ok?'Colocação registrada e salva no Supabase.':'Colocação registrada neste aparelho. A sincronização vai tentar de novo sozinha, não precisa lançar outra vez.');}
+async function quickPayment(id,btn){const bankAccount=$('qb-'+id)?.value;if(!BANK_ACCOUNTS.includes(bankAccount)){alert('Selecione a conta de recebimento.');return}const l=db.loans.find(x=>x.id===id);if(!l)return;const input=$('qp-'+id),amount=round2(input.value),type=$('qt-'+id).value,date=$('quickDate').value||dateISO();if(amount<=0){alert('Informe um valor recebido válido.');input.focus();return}let ip=0,pp=0;if(type==='JUROS'){if(amount>round2(l.interest)){alert('O valor supera os juros pendentes desta operação.');return}ip=amount}else if(type==='PRINCIPAL'){if(amount>round2(l.principal)){alert('O valor supera o principal em aberto.');return}pp=amount}else{if(amount>round2(l.interest+l.principal)){alert('O valor supera o saldo total da operação.');return}ip=round2(Math.min(amount,l.interest));pp=round2(amount-ip)}if(btn){btn.disabled=true;btn.textContent='Registrando…'}l.interest=round2(l.interest-ip);l.principal=round2(l.principal-pp);if(l.principal<.01){l.principal=0;if(l.interest<.01)l.status='QUITADO'}const days=Number(db.config.cycleDays)||30,elapsed=Math.floor((parseDate(date)-parseDate(l.date))/86400000),cycle=Math.floor(elapsed/days);const payment={id:crypto.randomUUID(),loanId:id,clientId:l.clientId,date,cycle,amount,interestPaid:ip,principalPaid:pp,type,bankAccount};db.payments.push(payment);advanceCycleAfterPaidInterest(l,payment,Number(db.config.cycleDays)||30,ip>0&&round2(l.interest)===0);db.cash.push({id:crypto.randomUUID(),date,type:'RECEBIMENTO',desc:'Recebimento • '+id,in:amount,out:0,loanId:id,paymentId:payment.id,bankAccount});persist();refresh();const _ok=typeof supaUpload==='function'?await supaUpload():false;alert(_ok?'Recebimento registrado e salvo no Supabase.':'Recebimento registrado neste aparelho. A sincronização vai tentar de novo sozinha, não precisa lançar outra vez.')}
 function renderClients(){
 const activeClientIds=new Set(activeLoans().map(l=>l.clientId));
 $('clientTotal').textContent=String(db.clients.length);
@@ -1470,7 +1472,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV151'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV154'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1488,7 +1490,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV151_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV154_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -2278,7 +2280,7 @@ setInterval(()=>{const ae=document.activeElement;if(document.body.classList.cont
 const SUPA_URL='https://wxqhwwugdgeukfnuvcda.supabase.co';
 const SUPA_KEY='sb_publishable_9-fRbCAvISz7IwM6k_4kRw_DFS6eUI2';
 const SUPA_CFG='gestao_financeira_supabase_v1';
-let supaClient=null,supaConnected=false,supaLastHash=null,supaTimer=null,supaBusy=false;
+let supaClient=null,supaConnected=false,supaLastHash=null,supaTimer=null,supaBusy=false,supaUploading=false;
 function supaConfig(){try{return JSON.parse(localStorage.getItem(SUPA_CFG)||'{}')}catch(e){return{}}}
 function supaSaveConfig(p){const c={...supaConfig(),...p};try{localStorage.setItem(SUPA_CFG,JSON.stringify(c))}catch(e){}return c}
 function supaMode(){return (document.getElementById('supaMode')?.value||supaConfig().mode||'principal')==='consulta'?'consulta':'principal'}
@@ -2324,16 +2326,28 @@ async function supaInitialSync(){
   supaStatus('Supabase conectado e sincronizado.');
 }
 async function supaUpload(){
-  if(!supaConnected||supaMode()==='consulta')return;
-  const client=supaGetClient();supaLastHash=supaHash();localStorage.setItem('gestao_financeira_supabase_hash',supaLastHash);
-  const {error}=await client.from('gestao_financeira').upsert({id:'principal',dados:db,atualizado_em:new Date().toISOString()});
-  if(error)supaStatus('Falha ao enviar: '+error.message);
-  else supaStatus('Supabase sincronizado às '+new Date().toLocaleTimeString('pt-BR')+'.');
-}
-function supaScheduleUpload(){if(!supaConnected||supaMode()==='consulta')return;clearTimeout(supaTimer);supaTimer=setTimeout(supaUpload,900)}
-async function supaPoll(){
-  if(!supaConnected||supaBusy)return;supaBusy=true;
+  if(!supaConnected||supaMode()==='consulta')return false;
+  if(supaUploading){clearTimeout(supaTimer);supaTimer=setTimeout(supaUpload,600);return false}
+  supaUploading=true;
+  const client=supaGetClient();const sentHash=supaHash();const snapshot=JSON.parse(JSON.stringify(db));
   try{
+    const {error}=await client.from('gestao_financeira').upsert({id:'principal',dados:snapshot,atualizado_em:new Date().toISOString()});
+    if(error)throw new Error(error.message);
+    supaLastHash=sentHash;localStorage.setItem('gestao_financeira_supabase_hash',supaLastHash);
+    if(supaHash()===sentHash)localStorage.removeItem('gestao_financeira_dirty');
+    supaStatus('Supabase sincronizado às '+new Date().toLocaleTimeString('pt-BR')+'.');
+    supaUploading=false;return true;
+  }catch(e){
+    supaStatus('Falha ao enviar, tentando de novo: '+e.message);
+    clearTimeout(supaTimer);supaTimer=setTimeout(supaUpload,5000);
+    supaUploading=false;return false;
+  }
+}
+function supaScheduleUpload(){if(!supaConnected||supaMode()==='consulta')return;clearTimeout(supaTimer);supaTimer=setTimeout(supaUpload,300)}
+async function supaPoll(){
+  if(!supaConnected||supaBusy)return;const _ae=document.activeElement;if(_ae&&/INPUT|SELECT|TEXTAREA/.test(_ae.tagName))return;supaBusy=true;
+  try{
+    if(supaMode()!=='consulta'&&localStorage.getItem('gestao_financeira_dirty')){supaBusy=false;await supaUpload();return}
     const client=supaGetClient();
     const {data}=await client.from('gestao_financeira').select('dados').eq('id','principal').maybeSingle();
     if(data&&data.dados&&JSON.stringify(data.dados)!==JSON.stringify(db)&&(supaMode()==='consulta'||supaHash()===supaLastHash)){
