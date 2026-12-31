@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV154</title>
+<title>Gestão Financeira Local — REV155</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -585,7 +585,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="card"><div class="klabel">Principal recebido</div><div class="kvalue" id="monthlyReceivedPrincipal">R$ 0,00</div></div>
 <div class="card"><div class="klabel">Quantidade de recebimentos</div><div class="kvalue" id="monthlyReceivedCount">0</div></div>
 </div>
-<div class="cards" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card"><div class="klabel">Recebido — THAIS</div><div class="kvalue green" id="bankTHAIS">R$ 0,00</div></div><div class="card"><div class="klabel">Recebido — DAVIDSON</div><div class="kvalue green" id="bankDAVIDSON">R$ 0,00</div></div><div class="card"><div class="klabel">Recebido — LEA</div><div class="kvalue green" id="bankLEA">R$ 0,00</div></div></div><p class="small" id="bankUnassigned"></p><div class="panel"><h2>Recebimentos realizados no mês</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Operação</th><th>Tipo</th><th>Valor recebido</th><th>Juros</th><th>Principal</th><th>Conta bancária</th><th>Ação</th></tr></thead><tbody id="monthlyReceiptsTable"></tbody></table></div></div>
+<div class="cards" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div class="card"><div class="klabel">Recebido — THAIS</div><div class="kvalue green" id="bankTHAIS">R$ 0,00</div></div><div class="card"><div class="klabel">Recebido — DAVIDSON</div><div class="kvalue green" id="bankDAVIDSON">R$ 0,00</div></div><div class="card"><div class="klabel">Recebido — LEA</div><div class="kvalue green" id="bankLEA">R$ 0,00</div></div><div class="card"><div class="klabel">Recebido — NATHALIA</div><div class="kvalue green" id="bankNATHALIA">R$ 0,00</div></div></div><p class="small" id="bankUnassigned"></p><div class="panel"><h2>Recebimentos realizados no mês</h2><div class="tablewrap"><table><thead><tr><th>Data</th><th>Cliente</th><th>Operação</th><th>Tipo</th><th>Valor recebido</th><th>Juros</th><th>Principal</th><th>Conta bancária</th><th>Ação</th></tr></thead><tbody id="monthlyReceiptsTable"></tbody></table></div></div>
 </section>
 
 <section id="anotacoes" class="page hidden">
@@ -972,7 +972,7 @@ function renderDashboard(){
  renderCalendar();
  syncPortfolio();
 }
-const BANK_ACCOUNTS=['THAIS','DAVIDSON','LEA'];
+const BANK_ACCOUNTS=['THAIS','DAVIDSON','LEA','NATHALIA'];
 function bankOptions(selected=''){return '<option value="">Selecione</option>'+BANK_ACCOUNTS.map(a=>`<option value="${a}" ${selected===a?'selected':''}>${a}</option>`).join('');}
 function assignReceiptAccount(id,value){const p=db.payments.find(x=>x.id===id);if(!p||!BANK_ACCOUNTS.includes(value))return;p.bankAccount=value;db.cash.filter(m=>m.paymentId===id).forEach(m=>m.bankAccount=value);persist();refresh();}
 function renderQuickEntries(){
@@ -2216,6 +2216,8 @@ function appRender(){
   const nowYm=appMonth||dateISO().slice(0,7);
   const pays=db.payments.filter(p=>String(p.date||'').slice(0,7)===nowYm).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const totJ=pays.reduce((s,p)=>s+Number(p.interestPaid||0),0),totP=pays.reduce((s,p)=>s+Number(p.principalPaid||0),0);
+  const empr=db.loans.filter(l=>String(l.date||'').slice(0,7)===nowYm).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const totEmpr=empr.reduce((s,l)=>s+Number(l.initial||0),0);
   el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div class="app-title">Recebidos</div>
    <div style="display:flex;align-items:center;gap:6px"><button onclick="appShiftMonth(-1)" style="width:36px;height:36px;border-radius:12px;border:1px solid #2a2f52;background:transparent;color:inherit;font-size:18px">‹</button>
    <b style="text-transform:capitalize;min-width:118px;text-align:center">${new Date(nowYm+'-02').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</b>
@@ -2223,7 +2225,10 @@ function appRender(){
   <div class="app-grid"><div class="app-stat"><small>Total recebido</small><b>${money(totJ+totP)}</b></div><div class="app-stat"><small>💸 Juros recebidos</small><b>${money(totJ)}</b></div>
   <div class="app-stat"><small>↙ Principal recebido</small><b>${money(totP)}</b></div><div class="app-stat"><small>Quantidade</small><b>${pays.length}</b></div></div>
   <div class="app-sec">Recebido por conta</div>
-  <div class="app-grid">${['THAIS','DAVIDSON','LEA'].map(b=>`<div class="app-stat"><small>${b}</small><b>${money(pays.filter(p=>p.bankAccount===b).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div>`).join('')}<div class="app-stat"><small>Sem conta</small><b>${money(pays.filter(p=>!p.bankAccount).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div></div>
+  <div class="app-grid">${['THAIS','DAVIDSON','LEA','NATHALIA'].map(b=>`<div class="app-stat"><small>${b}</small><b>${money(pays.filter(p=>p.bankAccount===b).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div>`).join('')}<div class="app-stat"><small>Sem conta</small><b>${money(pays.filter(p=>!p.bankAccount).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div></div>
+  <div class="app-sec">↗ Emprestados do mês</div>
+  <div class="app-grid"><div class="app-stat"><small>Total emprestado</small><b>${money(totEmpr)}</b></div><div class="app-stat"><small>Quantidade</small><b>${empr.length}</b></div></div>
+  ${empr.map(l=>`<div class="app-card"><div class="nm">${esc(clientName(l.clientId))}</div><div class="sub">${fmtDate(l.date)} • ${esc(l.id)}</div><div class="amt">${money(l.initial)}</div><div class="sub">principal em aberto ${money(l.principal)} • juros ${money(l.interest)}</div></div>`).join('')||'<div class="app-empty">Nenhum empréstimo neste mês.</div>'}
   <div class="app-sec">Recebimentos do mês</div>
   ${pays.map(p=>{const l=db.loans.find(x=>x.id===p.loanId);return `<div class="app-card"><div class="nm">${esc(l?clientName(l.clientId):'—')}</div><div class="sub">${fmtDate(p.date)}${p.bankAccount?' • '+esc(p.bankAccount):''}</div><div class="amt">${money(Number(p.interestPaid||0)+Number(p.principalPaid||0))}</div><div class="sub">juros ${money(p.interestPaid||0)} • principal ${money(p.principalPaid||0)}</div></div>`}).join('')||'<div class="app-empty">Nenhum recebimento neste mês.</div>'}`;
  }else if(appTab==='mais'){
@@ -2232,8 +2237,9 @@ function appRender(){
   </div>`;
  }
 }
-function appOpenPage(page){document.body.classList.remove('apppage');go(page);window.scrollTo(0,0)}
+function appOpenPage(page){window._appDesktop=true;document.body.classList.remove('apppage');go(page);window.scrollTo(0,0)}
 function appGo(tab){
+ window._appDesktop=false;
  appTab=tab;
  document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('active',b.dataset.app===tab));
  
@@ -2242,6 +2248,8 @@ function appGo(tab){
 document.querySelectorAll('#appNav button').forEach(b=>b.addEventListener('click',()=>appGo(b.dataset.app)));
 function appInit(){
  if(window.innerWidth>760){document.body.classList.remove('appmode','apppage');return}
+ if(window._appDesktop){document.body.classList.add('appmode');return}
+ if(document.body.classList.contains('apppage'))return;
  document.body.classList.add('appmode','apppage');appRender();
 }
 window.addEventListener('resize',appInit);
