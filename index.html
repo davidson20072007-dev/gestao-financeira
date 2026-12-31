@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%2314243a%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 text-anchor=%22middle%22 fill=%22%2348e3b3%22 font-family=%22Arial%22 font-weight=%22bold%22>G</text></svg>">
-<title>Gestão Financeira Local — REV157</title>
+<title>Gestão Financeira Local — REV158</title>
 <style>
 :root{--navy:#14243a;--navy2:#1e3552;--bg:#f3f6fa;--card:#fff;--text:#1c2735;--muted:#6b7788;--line:#e4e9f0;--green:#16845b;--red:#c94b4b;--blue:#356fbd;--amber:#b7791f}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -640,7 +640,7 @@ html.theme-dark dialog.history-wide .history-observation strong{color:#fff!impor
 <div class="actions"><button onclick="supaConnect(false)">Entrar e sincronizar</button><button class="secondary" onclick="supaSyncNow()">Sincronizar agora</button><button class="secondary" onclick="supaDisconnect()">Sair</button></div>
 <p class="small" id="supaStatus">Supabase não conectado neste aparelho.</p>
 </div>
-<div class="panel"><h2>Privacidade</h2><p class="small">Na REV157, os dados ficam neste aparelho e sincronizam pelo Supabase (mesmo projeto da Gestão Pessoal, tabela própria). Mantenha também um backup JSON em local seguro.</p></div>
+<div class="panel"><h2>Privacidade</h2><p class="small">Na REV158, os dados ficam neste aparelho e sincronizam pelo Supabase (mesmo projeto da Gestão Pessoal, tabela própria). Mantenha também um backup JSON em local seguro.</p></div>
 </section>
 </main></div>
 
@@ -1472,7 +1472,7 @@ modal('Editar movimentação de caixa',`<div class="formgrid">
 }
 
 function deleteCash(id){if(confirm('Excluir esta movimentação manual?')){db.cash=db.cash.filter(x=>x.id!==id);persist();refresh()}}
-function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV157'):(db.config[k]||defaults[k])}}
+function applyBranding(){const defaults={brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};for(const k of Object.keys(defaults)){const el=$(k);if(el)el.textContent=k==='brandTitle'?((db.config[k]||defaults[k]).replace(/\s*[-–—]\s*REV\d+\s*$/i,'')+' - REV158'):(db.config[k]||defaults[k])}}
 function saveBranding(){const vals={brandTitle:$('brandTitleInput').value.trim(),brandSubtitle:$('brandSubtitleInput').value.trim(),brandMode:$('brandModeInput').value.trim()};if(!vals.brandTitle){alert('Informe um nome para o sistema.');return}db.config={...db.config,...vals};persist();applyBranding();alert('Identidade do sistema salva.')}
 function resetBranding(){if(!confirm('Restaurar os textos padrão do cabeçalho?'))return;db.config={...db.config,brandTitle:'◈ GESTÃO FINANCEIRA',brandSubtitle:'Controle local de clientes, colocações, recebimentos e caixa',brandMode:'MODO LOCAL • DADOS NESTE COMPUTADOR'};persist();['brandTitle','brandSubtitle','brandMode'].forEach(k=>$(k+'Input').value=db.config[k]);applyBranding();alert('Textos padrão restaurados.')}
 function saveConfig(){let r=Number($('rate').value),d=Number($('cycleDays').value);if(r<0||d<1||!Number.isFinite(r)||!Number.isFinite(d)){alert('Confira a taxa e a duração do ciclo.');return}db.config={...db.config,rate:r,cycleDays:Math.floor(d)};persist();refresh();alert('Configurações salvas.')}
@@ -1490,7 +1490,7 @@ function backup(){
  try{const raw=localStorage.getItem('gestao_financeira_anotacoes_rev68')||localStorage.getItem('gestao_financeira_anotacoes_rev64');if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))notes=parsed}}catch(e){alert('Não foi possível ler as Anotações. Backup cancelado para evitar um arquivo incompleto.');return}
  const payload={...db,backupGeneratedAt:now.toISOString(),backupFormatVersion:107,backupExtras:{notes,simContribution:simContribution,simOptions:{mode:simMode,value:simInstallmentValue,count:simInstallmentCount,firstPaymentDate:simFirstPaymentDate,includeInterest:simIncludeInterest,target:simTarget}}};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
- const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV157_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='Backup_Gestao_Financeira_REV158_'+stamp+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  localStorage.setItem('gestao_financeira_last_backup_at',String(now.getTime()));renderBackupReminder();
 }
 function restore(ev){
@@ -2227,7 +2227,7 @@ function appRender(){
   <div class="app-sec">Recebido por conta</div>
   <div class="app-grid">${['THAIS','DAVIDSON','LEA','NATHALIA'].map(b=>`<div class="app-stat"><small>${b}</small><b>${money(pays.filter(p=>p.bankAccount===b).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div>`).join('')}<div class="app-stat"><small>Sem conta</small><b>${money(pays.filter(p=>!p.bankAccount).reduce((s,p)=>s+Number(p.interestPaid||0)+Number(p.principalPaid||0),0))}</b></div></div>
   <div class="app-sec">Recebimentos do mês</div>
-  ${pays.map(p=>{const l=db.loans.find(x=>x.id===p.loanId);return `<div class="app-card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="nm">${esc(l?clientName(l.clientId):'—')}</div><div class="sub" style="white-space:nowrap">${fmtDate(p.date)}</div></div>${p.bankAccount?`<div class="sub">${esc(p.bankAccount)}</div>`:''}<div class="amt">${money(Number(p.interestPaid||0)+Number(p.principalPaid||0))}</div><div class="sub">juros ${money(p.interestPaid||0)} • principal ${money(p.principalPaid||0)}</div></div>`}).join('')||'<div class="app-empty">Nenhum recebimento neste mês.</div>'}`;
+  ${pays.map(p=>{const l=db.loans.find(x=>x.id===p.loanId);return `<div class="app-card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="nm">${esc(l?clientName(l.clientId):'—')}</div><div style="white-space:nowrap;font-size:13px;opacity:.75">${fmtDate(p.date)}</div></div>${p.bankAccount?`<div style="font-size:13px;opacity:.75;margin:3px 0">${esc(p.bankAccount)}</div>`:''}<div class="amt">${money(Number(p.interestPaid||0)+Number(p.principalPaid||0))}</div><div style="font-size:13px;opacity:.75;margin-top:3px">juros ${money(p.interestPaid||0)} • principal ${money(p.principalPaid||0)}</div></div>`}).join('')||'<div class="app-empty">Nenhum recebimento neste mês.</div>'}`;
  }else if(appTab==='emprestados'){
   const nowYm=appMonth||dateISO().slice(0,7);
   const empr=db.loans.filter(l=>String(l.date||'').slice(0,7)===nowYm).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -2238,7 +2238,7 @@ function appRender(){
    <button onclick="appShiftMonth(1)" style="width:36px;height:36px;border-radius:12px;border:1px solid #2a2f52;background:transparent;color:inherit;font-size:18px">›</button></div></div>
   <div class="app-grid"><div class="app-stat"><small>Total emprestado</small><b>${money(totEmpr)}</b></div><div class="app-stat"><small>Quantidade</small><b>${empr.length}</b></div></div>
   <div class="app-sec">Empréstimos do mês</div>
-  ${empr.map(l=>`<div class="app-card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="nm">${esc(clientName(l.clientId))}</div><div class="sub" style="white-space:nowrap">${fmtDate(l.date)}</div></div><div class="sub">${esc(l.id)}</div><div class="amt">${money(l.initial)}</div><div class="sub">principal em aberto ${money(l.principal)} • juros ${money(l.interest)}</div></div>`).join('')||'<div class="app-empty">Nenhum empréstimo neste mês.</div>'}`;
+  ${empr.map(l=>`<div class="app-card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="nm">${esc(clientName(l.clientId))}</div><div style="white-space:nowrap;font-size:13px;opacity:.75">${fmtDate(l.date)}</div></div><div style="font-size:13px;opacity:.75;margin:3px 0">${esc(l.id)}</div><div class="amt">${money(l.initial)}</div><div style="font-size:13px;opacity:.75;margin-top:3px">principal em aberto ${money(l.principal)} • juros ${money(l.interest)}</div></div>`).join('')||'<div class="app-empty">Nenhum empréstimo neste mês.</div>'}`;
  }else if(appTab==='mais'){
   el.innerHTML=`<div class="app-title">Mais</div><div class="app-menu">
   ${[['dashboard','📊 Dashboard completo'],['rapido','⚡ Lançamentos'],['cartoes','💳 Cartões e Aportes'],['emprestados','↗ Emprestados do mês'],['recebidos','↙ Recebidos do mês'],['anotacoes','📝 Anotações'],['caixa','💰 Caixa'],['config','⚙ Configurações e Drive']].map(([p,t])=>`<button class="secondary" onclick="appOpenPage('${p}')">${t}</button>`).join('')}
